@@ -39,7 +39,7 @@ export default function Home() {
                 className="flex items-center gap-2 group"
               >
                 <FaXTwitter className="w-5 h-5 flex-shrink-0 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm text-blue-600 dark:text-blue-400 group-hover:text-blue-800 dark:group-hover:text-blue-300 transition-colors">@indeski_</span>
+                <span className="text-sm text-blue-600 dark:text-blue-400 group-hover:text-blue-800 dark:group-hover:text-blue-300 transition-colors">@jakelee_13</span>
               </a>
               <a
                 href="https://www.linkedin.com/in/jake-lee-219a3a220/"
