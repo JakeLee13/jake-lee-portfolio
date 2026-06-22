@@ -33,7 +33,7 @@ export default function Home() {
                 <span className="text-sm text-blue-600 dark:text-blue-400 group-hover:text-blue-800 dark:group-hover:text-blue-300 transition-colors">jacob.g.lee13@gmail.com</span>
               </a>
               <a
-                href="https://x.com/indeski_"
+                href="https://x.com/jakelee_13"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 group"
