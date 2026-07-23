@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Pantry mark v4 — RevRadar tokens. Monochrome + single blue accent. -->
+  <!-- Outer card: bg1, radius.lg (16px), border1 hairline. -->
+  <!-- 2x2 inner: TL wordmark, TR/BR/BL motif variants. -->
+
+  <!-- page surface (bg2) -->
+  <rect x="0" y="0" width="300" height="300" fill="#f8f8f8"/>
+
+  <!-- outer card (bg1, 16px radius, hairline border) -->
+  <rect x="20" y="20" width="260" height="260"
+        rx="16" ry="16"
+        fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
+
+  <!-- 2x2 quadrant dividers (hairline) -->
+  <line x1="150" y1="40" x2="150" y2="260" stroke="#e5e5e5" stroke-width="1"/>
+  <line x1="40"  y1="150" x2="260" y2="150" stroke="#e5e5e5" stroke-width="1"/>
+
+  <!-- =================================================== -->
+  <!-- TL quadrant: wordmark, broken across two lines       -->
+  <!-- Geist Sans, bold, negative tracking on big type      -->
+  <!-- =================================================== -->
+  <text x="60" y="98"
+        font-family="'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        font-size="22"
+        font-weight="700"
+        letter-spacing="-0.5"
+        fill="#171717">DOMO</text>
+  <text x="60" y="124"
+        font-family="'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        font-size="22"
+        font-weight="700"
+        letter-spacing="-0.5"
+        fill="#171717">PANTRY</text>
+
+  <!-- =================================================== -->
+  <!-- TR quadrant: 3x3 shelf grid, blue-accented active cell -->
+  <!-- grid 72x72 at (174,54), cell 24                         -->
+  <!-- =================================================== -->
+  <g>
+    <rect x="174" y="54" width="72" height="72"
+          rx="4" ry="4"
+          fill="none" stroke="#e5e5e5" stroke-width="1"/>
+    <!-- accent cell: top-row middle, blue.bg fill + blue.border -->
+    <rect x="198" y="54" width="24" height="24"
+          fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+    <!-- inner dividers -->
+    <line x1="198" y1="54" x2="198" y2="126" stroke="#e5e5e5" stroke-width="1"/>
+    <line x1="222" y1="54" x2="222" y2="126" stroke="#e5e5e5" stroke-width="1"/>
+    <line x1="174" y1="78"  x2="246" y2="78"  stroke="#e5e5e5" stroke-width="1"/>
+    <line x1="174" y1="102" x2="246" y2="102" stroke="#e5e5e5" stroke-width="1"/>
+  </g>
+
+  <!-- =================================================== -->
+  <!-- BR quadrant: 2x2 shelf grid, blue accent BR cell      -->
+  <!-- =================================================== -->
+  <g>
+    <rect x="174" y="174" width="72" height="72"
+          rx="4" ry="4"
+          fill="none" stroke="#e5e5e5" stroke-width="1"/>
+    <!-- accent cell: bottom-right -->
+    <rect x="210" y="210" width="36" height="36"
+          fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+    <line x1="210" y1="174" x2="210" y2="246" stroke="#e5e5e5" stroke-width="1"/>
+    <line x1="174" y1="210" x2="246" y2="210" stroke="#e5e5e5" stroke-width="1"/>
+  </g>
+
+  <!-- =================================================== -->
+  <!-- BL quadrant: three module bars + mono label           -->
+  <!-- Trades the jar metaphor for an abstract module-stack -->
+  <!-- — more RevRadar-appropriate (data, not pantry kitsch)-->
+  <!-- =================================================== -->
+  <g>
+    <!-- mono overline label (Geist Mono, tabular) -->
+    <text x="60" y="178"
+          font-family="'Geist Mono', 'SF Mono', 'Fira Code', monospace"
+          font-size="10"
+          font-weight="600"
+          letter-spacing="0.2"
+          fill="#737373"
+          text-transform="uppercase">MODULES · 03</text>
+
+    <!-- three stacked module bars, gray.bg2 fill + hairline border -->
+    <!-- middle one is the active/accent module (blue tier)         -->
+    <rect x="60" y="196" width="80" height="14"
+          rx="2" ry="2"
+          fill="#f2f2f2" stroke="#e5e5e5" stroke-width="1"/>
+
+    <rect x="60" y="216" width="80" height="14"
+          rx="2" ry="2"
+          fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+
+    <rect x="60" y="236" width="80" height="14"
+          rx="2" ry="2"
+          fill="#f2f2f2" stroke="#e5e5e5" stroke-width="1"/>
+  </g>
+</svg>

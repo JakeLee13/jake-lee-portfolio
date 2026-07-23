@@ -28,17 +28,19 @@ Here's the literal path of one request — eleven stations, from keystroke on my
 
 The thing that looks tiny on screen — "Add dark mode functionality to my blog." — is the smallest piece of what gets sent. Claude Code wraps your message in a JSON body that also carries the system prompt (Anthropic's pre-loaded instructions for how Claude Code should behave), every tool schema (the JSON shape of every action the model can take: Read, Edit, Bash, etc.), and the entire conversation history of this session. That bundle is ~50,000 tokens before you typed anything. **Your dark-mode sentence itself is 7 tokens.** The other 49,993 are context the model needs to act on those 7.
 
-<SideNote label="Token">
+<SideNotes>
+<SideNoteItem label="Token">
 The smallest unit the model reads. Roughly **¾ of an English word**, on average — "functionality" is one token, "dark" is one token, " dark" (with a leading space) is a different token. The model sees integer IDs, not characters. We tokenize at station 4.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="System prompt">
+<SideNoteItem label="System prompt">
 A long block of instructions Anthropic pre-loads at the start of every Claude Code session — tone, tool-use rules, safety constraints, formatting conventions. Invisible to you, but counted against your token budget. Typically 5–8K tokens.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Tool schema">
+<SideNoteItem label="Tool schema">
 A JSON description of one tool the model can call (its name, what arguments it takes, what it returns). Five or six tools' worth of schemas can run another 1–2K tokens. The model has to "see" these in every request to know what's callable.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 Why does this matter? Because **every cost in the rest of this section scales with how big that bundle is.** GPU compute, memory bandwidth, network latency, cache hit rate — all of them are downstream of "how many tokens did you just send."
 
@@ -48,17 +50,19 @@ Why does this matter? Because **every cost in the rest of this section scales wi
 
 The JSON body becomes bytes on a TLS-encrypted HTTP/2 connection to `api.anthropic.com`, which resolves (via DNS) to an Anthropic-owned IP block fronted by Cloudflare's edge network. Round-trip from your laptop to the nearest Cloudflare PoP is ~10–30 ms. This is the same plumbing every HTTPS request on the internet uses; I mention it only because the *next* station is where things stop being generic.
 
-<SideNote label="TLS 1.3">
+<SideNotes>
+<SideNoteItem label="TLS 1.3">
 The encryption layer underneath HTTPS. **1.3** is the modern version: one round-trip handshake, modern ciphers (ChaCha20-Poly1305 / AES-GCM), forward-secret by default.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="HTTP/2">
+<SideNoteItem label="HTTP/2">
 A streaming-capable version of HTTP. Lets the server flush partial responses (one token at a time) over the same connection. We use this at station 10 to stream tokens back as soon as they're generated.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Cloudflare PoP">
+<SideNoteItem label="Cloudflare PoP">
 A point of presence — a datacenter where Cloudflare runs edge servers near you. Anthropic terminates TLS at Cloudflare's edge, then ships the decrypted request inside its own private network to the GPU pool.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 ### 3. Routing — the cache decides the economics
 
@@ -66,17 +70,19 @@ A point of presence — a datacenter where Cloudflare runs edge servers near you
 
 Past the edge, Anthropic's serving frontend authenticates your API key, checks rate limits, and then does the move that makes agents economic: **prefix-affinity routing.** It hashes the system prompt + tools + conversation history, looks up which GPU replica recently saw that exact prefix, and steers your request to the same replica. That replica still has the K/V projections for those 49,950 prefix tokens sitting in its **KV cache** (the model's working memory of prior tokens). It skips redoing prefill on them. Only the 50-token tail — your new dark-mode sentence plus the immediately preceding turn — needs fresh compute.
 
-<SideNote label="KV cache">
+<SideNotes>
+<SideNoteItem label="KV cache">
 The model's working memory. For every past token in the conversation, the model stored two vectors (a "key" and a "value") inside attention. Those vectors are the conversation's residue on the GPU. Decode reads them every step. We size them at station 8.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Prefix cache hit">
+<SideNoteItem label="Prefix cache hit">
 When a new request's beginning (system prompt + tools + earlier turns) matches a request the same replica saw recently, that replica reuses the cached KV vectors instead of recomputing them. Claude Code's hit rate is **84–92%** — the difference between agents being routine and uneconomic.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Replica">
+<SideNoteItem label="Replica">
 One copy of the model loaded onto a group of GPUs, ready to serve requests. A serving fleet runs many replicas in parallel; the router decides which one a request goes to.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 The economics: cache reads bill at ~10% of the base input rate; cache writes bill at ~125%. For a Claude Code session with a stable 50K prefix, the effective input rate drops from $3/M to roughly $0.50/M — a ~6× reduction. Without this trick, the next twenty stations would run on the full 50,000 tokens of context, ~22 times per task. Your bill would be ~6× higher and the user-perceived latency would jump from ~150 ms to ~3 seconds before the first token streamed back.
 
@@ -86,17 +92,19 @@ The economics: cache reads bill at ~10% of the base input rate; cache writes bil
 
 The new tail of your conversation is a string. Models don't read strings; they read sequences of integers from a fixed vocabulary. The tokenizer's job is to break the string into the largest matching pieces in its vocabulary and emit the corresponding integer ID for each. Claude uses **BPE** (byte-pair encoding), the same family as OpenAI's `cl100k_base` and `o200k_base` tokenizers.
 
-<SideNote label="BPE (byte-pair encoding)">
+<SideNotes>
+<SideNoteItem label="BPE (byte-pair encoding)">
 The training-time algorithm that built the tokenizer's vocabulary. Start from raw bytes. Find the most frequent adjacent byte pair across a giant text corpus, merge it into a new token, repeat ~50,000–200,000 times. The result is a vocabulary where common English words ("the", "and", " functionality") are single tokens, rare ones split into known subword chunks.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Subword tokenization">
+<SideNoteItem label="Subword tokenization">
 Why not whole words? A real-world vocabulary has millions of entries (every name, typo, code identifier) and your embedding table would be enormous. Why not characters? Sequences become 5–10× longer and every cost scales with sequence length. Subwords are the compromise: roughly a 50K–200K vocab, common things in one piece, rare things in 2–4 pieces.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Vocabulary size">
+<SideNoteItem label="Vocabulary size">
 For Llama-3 it's **128,256** tokens; for GPT-4 (o200k_base) it's **200,019**; for Gemma 2 it's **256,000**. Bigger vocabs cover more languages and code at fewer tokens per sentence, at the cost of a bigger embedding table.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 For our request, "add dark mode functionality" becomes 4 integers: `add` (723), ` dark` (6453), ` mode` (3941), ` functionality` (15293). Note the leading spaces — they're part of the token. ` functionality` is one token; without the space it splits to `function` + `ality`. Anchor this: **every later step's cost scales with how many of these integers you produce.** A model with a denser tokenizer (more characters per token on average) is cheaper for the same prompt.
 
@@ -106,21 +114,23 @@ For our request, "add dark mode functionality" becomes 4 integers: `add` (723), 
 
 Each integer ID becomes a row of a giant lookup table called the embedding matrix. For Llama-3 70B that table is 128,256 rows × 8,192 columns in BF16 — **2.1 GB** living in HBM next to the GPU die. The lookup is a simple gather: pull row 723, pull row 6453, pull row 3941, pull row 15293. Each row is an 8,192-float vector.
 
-<SideNote label="Embedding">
+<SideNotes>
+<SideNoteItem label="Embedding">
 A lookup table that turns each token ID into a fixed-length numeric vector. After this step, every token's identity is gone — what's left is its 8,192-dimensional **direction** in vector space. Two tokens with similar meaning have similar directions, learned during pretraining.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="BF16">
+<SideNoteItem label="BF16">
 "Brain float 16" — a 16-bit floating-point format. Half the bytes of FP32, same exponent range, less precision. The frontier inference default since 2023. **FP8** halves it again; **FP4** halves it once more — the Blackwell-era inference throughput win.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="HBM">
+<SideNoteItem label="HBM">
 High-Bandwidth Memory. Fast DRAM stacked vertically and soldered to the same silicon interposer as the GPU die. **H100 has 80 GB at 3.35 TB/s; H200 141 GB at 4.8 TB/s; B200 192 GB.** Capacity and bandwidth are different scarcities — we hit both at station 8.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="lm_head">
+<SideNoteItem label="lm_head">
 The mirror-image table at the *end* of the stack. Same shape as the input embedding, but used in reverse: takes the final 8,192-vector and projects back to 128,256 scores — one per possible next token. We use it at station 9.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 That 8,192-float vector for ` dark` (row 6453) is the token's entire presence on the GPU from this point on. Whatever ` dark` "means" to Llama-3, that meaning is 8,192 specific BF16 numbers — most clustered in `[-0.05, 0.05]`, a few outlier dimensions running 5–10× larger. The diagram above shows the actual first row of those numbers. Everything downstream is math on these vectors.
 
@@ -130,17 +140,19 @@ That 8,192-float vector for ` dark` (row 6453) is the token's entire presence on
 
 The embedding table is positional-blind: row 6453 for ` dark` is the same vector whether ` dark` appears at position 0 or position 50,000. But position matters — "add dark mode" and "mode dark add" should produce very different attention patterns. **RoPE** (rotary position embedding) injects position by rotating each token's Q and K vectors by an angle that grows with position. Pair up the 128 dimensions of each attention head, rotate pair `i` by angle `θᵢ = pos · base^(-2i/128)`, done.
 
-<SideNote label="RoPE (rotary position embedding)">
+<SideNotes>
+<SideNoteItem label="RoPE (rotary position embedding)">
 Position information injected by rotating Q/K vectors as a function of token position. Low-frequency dimension-pairs spin fast (encode local order); high-frequency pairs barely move (encode coarse, long-range position). The trick is purely multiplicative — no learned parameters, no extra parameters.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Q / K / V">
+<SideNoteItem label="Q / K / V">
 Query, Key, Value. Three different linear projections of each token's embedding, used inside attention. **Q** asks "what am I looking for?", **K** says "what do I expose?", **V** says "what do I contribute if attended to?". RoPE rotates Q and K, not V.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Context-length extension">
+<SideNoteItem label="Context-length extension">
 Because RoPE encodes position in rotation frequencies, you can extend a model from 8K to 128K context by **rescaling the base frequency** and briefly fine-tuning. YaRN and Meta's llama3-scaling are the published methods. This is why context windows keep growing faster than model generations do.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 This is the trick that lets context-window extension be cheap. A model trained on 8K-token sequences can be stretched to 128K or 200K by rescaling the rotation base and fine-tuning on under 1% of original pretraining tokens. For our request, at position 0 (`add`) nothing rotates. At position 1 (` dark`) every pair rotates by a position-1 angle. At position 50,000 (deep in the conversation history) most pairs have spun around many times; only the highest-frequency pairs (the ones that encode long-range information) still carry coherent signal.
 
@@ -150,21 +162,23 @@ This is the trick that lets context-window extension be cheap. A model trained o
 
 This is the part that costs the money. Inside Llama-3 70B, each of the 4 dark-mode tokens (plus the 49,996 prefix tokens) goes through **80 identical transformer layers in sequence**. Each layer is, in order: normalize → attention → add residual → normalize → MLP → add residual. Same operation, 80 stacked copies.
 
-<SideNote label="Attention">
+<SideNotes>
+<SideNoteItem label="Attention">
 For each token, **look at every prior token, weighted by how relevant it is to me right now.** Compute scores via Q · Kᵀ, softmax, then take a weighted sum of V vectors. The output is the token's view of the conversation so far through this layer's "lens."
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="GQA (grouped-query attention)">
+<SideNoteItem label="GQA (grouped-query attention)">
 Llama-3 has 64 query heads but only **8** K/V heads — groups of 8 query heads share each K/V head. This cuts the KV cache size by 8×. Pure multi-head attention (the original 2017 design) would make Llama-3 70B undeployable: KV cache alone would exceed the weights.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="MLP (multi-layer perceptron)">
+<SideNoteItem label="MLP (multi-layer perceptron)">
 A small two-layer feedforward network applied independently to each token. Llama-3 70B uses SwiGLU: gate × up → multiply → down, with intermediate dimension 28,672. **MLP weights are the majority of model parameters** — the place where most of the model's stored "knowledge" lives.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Residual stream">
+<SideNoteItem label="Residual stream">
 Every layer adds its output to the layer's input rather than replacing it. The "residual stream" is the running accumulator that each token's vector represents — every layer's contribution is a refinement, not a replacement.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 The diagram above shows the literal Python-like pseudocode for one layer. **The same code path runs in both phases of inference**, but with one critical asymmetry: at *prefill* all 4 input tokens flow through this layer together in one matrix multiplication (the GPU's tensor cores light up at ~50–70% peak utilization — they were built for this). At *decode*, only one new token at a time flows through (the matmul shrinks to a vector-matrix product, tensor cores sit ~90% idle, and the bottleneck shifts from compute to **memory bandwidth** — reading the 140 GB of weights becomes the wall-clock floor).
 
@@ -184,13 +198,15 @@ Why does the asymmetry matter? Because if you size your fleet for prefill, decod
 
 At each of the 80 attention layers, the K and V projections of every token are kept in HBM so the next decode step doesn't recompute them. The size formula is mechanical: per token, per layer, with Llama-3 70B's grouped-query attention (8 KV heads, head dim 128, BF16), the cache costs `2 × 8 × 128 × 2 = 4,096 bytes`. Across 80 layers: **~320 KB per token**.
 
-<SideNote label="KV cache size formula">
+<SideNotes>
+<SideNoteItem label="KV cache size formula">
 `2 × n_layers × n_kv_heads × head_dim × seq_len × batch × dtype_bytes`. The leading 2 is K plus V. `n_kv_heads` is the **post-GQA** count (8 for Llama-3 70B, not 64) — GQA is the reason this number is tractable.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="PagedAttention">
+<SideNoteItem label="PagedAttention">
 The vLLM-era scheme: chunk the KV cache into fixed-size blocks (typically 16 tokens, ~80 KB each). Two requests that share a 50K prefix point at the same physical blocks. Copy-on-write only on divergence. **KV-memory waste drops from 60–80% to under 4%**. Native paged-KV support is now in FlashAttention-3 and FlashInfer.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 At small scale that's small numbers. At Claude Code's working scale (50K tokens of context) the cache is **~16 GB** — comparable to the weights themselves. At 1M tokens of context, the cache is **~320 GB**, larger than any single GPU's HBM, and the model has to be sharded across multiple GPUs to fit it. KV-cache size, not weight size, is what bounds how long a context window can be in production. The downstream consequences (sliding-window attention, attention sinks, INT8/FP8/NVFP4 KV quantization, DeepSeek's MLA) are all attempts to shrink it.
 
@@ -200,21 +216,23 @@ At small scale that's small numbers. At Claude Code's working scale (50K tokens 
 
 At the end of the 80th layer, the model has produced one 8,192-vector per input token. To generate the next output token, take the last token's vector and project it through `lm_head` — a 128,256 × 8,192 matmul that produces 128,256 raw scores called **logits**, one per possible next token. Apply softmax to turn the logits into probabilities. Apply a sampling rule (greedy, top-k, top-p, nucleus). Pick one integer ID. Detokenize.
 
-<SideNote label="Logits">
+<SideNotes>
+<SideNoteItem label="Logits">
 The raw real-valued scores the model emits before softmax. Logit 40 ("I") might be `8.2`; logit 1701 ("Looking") might be `7.1`. Bigger logit = more probable.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Softmax">
+<SideNoteItem label="Softmax">
 Turns a vector of arbitrary reals into probabilities that sum to 1. `exp(xᵢ) / Σⱼ exp(xⱼ)`. The exponential makes the biggest logit dominate; differences in logit space become ratios in probability space.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Temperature">
+<SideNoteItem label="Temperature">
 A divisor on logits before softmax: `softmax(logits / T)`. **T = 0** is deterministic — always pick the top logit. **T = 1** keeps the raw distribution. Higher T → more variety, more risk. Claude Code uses T ≈ 0 for code generation.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Top-p / top-k">
+<SideNoteItem label="Top-p / top-k">
 Sampling restrictions: **top-k** keeps the k highest-probability tokens before sampling; **top-p (nucleus)** keeps the smallest set whose cumulative probability exceeds p (e.g. 0.9). Both prune the long tail of garbage tokens.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 The diagram above shows the top-5 candidates after softmax for the *first* response token after our dark-mode prompt: `"I"` at 61%, `"Looking"` at 18%, `"Let"` at 9%, `"To"` at 5%, `"First"` at 3%. With T ≈ 0, `"I"` wins. Detokenize: integer ID 40 → the literal character `I`. That's the first output token. Then loop: feed `"I"` back through the 80-layer stack — but only `"I"`, because the KV cache below still holds everything else.
 
@@ -234,13 +252,15 @@ A one-way streaming protocol over HTTP. Server sends `event:` / `data:` lines; c
 
 For a chat request, station 10 is the end. For an agent, it's the start of a loop. When the model emits a `tool_use` block (e.g. `Read("app/globals.css")`), the stream closes with `stop_reason: tool_use`. Claude Code parses the tool call, runs it locally, appends the result to the conversation, and fires a **brand new `/v1/messages` request** — back to station 3 (cache hit, route to the same replica), through all 80 layers again, sample a few more tokens, possibly emit another tool call, repeat.
 
-<SideNote label="Stateless">
+<SideNotes>
+<SideNoteItem label="Stateless">
 Each model forward pass is independent. The model doesn't "remember" anything between requests — the entire conversation history is part of the input on every turn. **The illusion of continuous reasoning is the loop, not the model.**
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="MCP / tool schemas">
+<SideNoteItem label="MCP / tool schemas">
 Model Context Protocol: a JSON description of available tools, included in every request so the model knows what it can call. ~280–320 tokens per tool definition. **A rack of five MCP servers with ~50 tools consumes 30–60K tokens before you've typed anything.**
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 For our four-word dark-mode prompt: ~22 round-trips through the entire eleven-station stack, ~80K tokens of conversation grown over four minutes, ~88% cache hit rate the whole way. Seven files modified, tests passing. The model itself never "ran for four minutes" — it ran for twenty-two forward passes of a few hundred milliseconds each, and the loop in your terminal is what made the time feel continuous.
 
@@ -254,17 +274,19 @@ Before attention, before MLPs, every token takes a trip through the embedding ma
 
 The matrix is bigger than people intuit. **Llama-3 70B:** `vocab_size = 128,256`, `hidden_size = 8,192`. At BF16 that's `128,256 × 8,192 × 2 bytes ≈ 2.10 GB`. Because Llama-3 does *not* tie input and output embeddings, a second matrix of identical size (`lm_head`) sits at the end of the stack — **~4 GB combined** dedicated to embedding lookup and unembedding projection. Under tensor parallelism this gets sharded along the vocab dimension (Megatron's `VocabParallelEmbedding`): at TP=8, each rank holds 16,032 vocab rows × 8,192 cols and an all-reduce (forward embedding) or all-gather (final `lm_head`) sits on the critical path.
 
-<SideNote label="Tensor parallelism (TP)">
+<SideNotes>
+<SideNoteItem label="Tensor parallelism (TP)">
 A way to spread one model across multiple GPUs by **slicing each weight matrix across the GPUs** and running pieces of the matmul in parallel. TP=8 means 8 GPUs share the work of every layer. Different from data parallelism (different requests on different GPUs) and pipeline parallelism (different layers on different GPUs).
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="All-reduce / all-gather">
+<SideNoteItem label="All-reduce / all-gather">
 Two of the standard collective communication primitives. **All-reduce** sums partial results across all GPUs and gives every GPU the total; **all-gather** concatenates per-GPU shards into the full tensor on every GPU. Both have to finish before the next layer can start — they sit on the critical path of every forward pass.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Tied embeddings">
+<SideNoteItem label="Tied embeddings">
 A trick from Press & Wolf (2017): use the **same matrix** for both the input embedding (token ID → vector) and the output projection `lm_head` (vector → logits). Saves 2–8 GB per model. Llama-3 doesn't do this; Gemma 2 does, because its 256K vocab makes an untied `lm_head` disproportionately expensive.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 **Tying matters more than people think.** The "tied embeddings" trick (share weights between input embedding and output projection) was formalized by Press & Wolf (2017). The 2026 pattern across open-weights models: **large models untie, with one important exception.** Llama-3/3.1, DeepSeek-V3, Qwen 2.5 at 7B+, GPT-OSS 120B — all untied (verified from their `config.json` files). The exception is **Gemma 2**, which ties even at 27B — because Gemma's vocab is 256,000 tokens (roughly 2× Llama), making an untied `lm_head` disproportionately expensive. Tying saves ~2–8 GB per model depending on size. For inference servers juggling many models per GPU fleet, that saving adds up.
 
@@ -290,17 +312,19 @@ This is why:
 
 - **DeepSeek's MLA** (Multi-head Latent Attention) is as important as their MoE. MLA projects K and V into a shared low-rank latent (DeepSeek-V3 uses d_c=512 against a 16,384-wide effective attention space) and reconstructs at attention time. Per-token cache: ~70 KB, vs ~320 KB on a Llama-3-style GQA-8 baseline at comparable dimensions. The DeepSeek-V2 paper reports ~14× compression against MHA — but MHA is the wrong comparison class since every frontier model uses GQA. The **honest framing is ~4× smaller than frontier GQA at matched quality**. The tradeoff: MLA's up-projections burn extra compute per decode step and FlashAttention doesn't support the MLA shape yet, which is why adoption outside DeepSeek has been slow despite ACL 2025 work showing MLA can be retrofitted via distillation.
 
-<SideNote label="MLA (multi-head latent attention)">
+<SideNotes>
+<SideNoteItem label="MLA (multi-head latent attention)">
 DeepSeek's variant of attention: project K and V down to a **shared low-rank latent** (e.g. 512-dim) and store only that; reconstruct full K and V on the fly per attention step. ~4× smaller KV cache than GQA at matched quality, at the cost of extra compute per decode step.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="MHA vs GQA vs MLA">
+<SideNoteItem label="MHA vs GQA vs MLA">
 The three attention variants that matter today. **MHA** (multi-head): every query head has its own K/V — the 2017 default, now obsolete at scale. **GQA** (grouped-query): query heads share K/V in groups of 4–8 — the frontier default. **MLA**: K/V live in a low-rank shared latent — DeepSeek's invention, ~4× smaller cache.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="FlashAttention">
+<SideNoteItem label="FlashAttention">
 A family of attention kernels (Dao et al., 2022 → FlashAttention-3, 2024) that compute attention without materializing the full N×N score matrix. Tiles the computation through SRAM. **2–10× faster** than naïve attention and required for long context to be tractable.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 - **Anthropic's prompt-caching discount** effectively prices KV-cache residency. Cached input token reads bill at ~10% of base input pricing; cache writes bill at ~125%. Working it through for a 20-turn Claude Code session with a 50K-token stable prefix: turn 1 pays 1.25× on 50K (a write), turns 2–20 pay 0.1× on 50K (reads), plus each turn's small delta at full rate. Amortized input rate drops from $3/M to roughly $0.50/M — the ~6× effective reduction that turns agents from uneconomic to routine. The gotcha: the 1.25× write premium means any inadvertent cache invalidation (a timestamp in the system prompt, tool-result ordering changes, UUID leaks) silently inflates cost 2–5× because you're writing instead of reading. Claude Code's 84–92% cache hit rate is the outcome of aggressive prefix-stability engineering, not a feature that works by default.
 - Google's TurboQuant (Feb 2026) demonstrated lossy KV compression via random rotation plus precomputed Gaussian codebooks. That memory stocks (Micron, Western Digital, SanDisk) sold off meaningfully on publication is widely-observed but the exact daily move is worth checking before citing.
 
@@ -320,13 +344,15 @@ NVIDIA's 4-bit floating-point format introduced with Blackwell. Half the bytes o
 - **Sliding-window attention** (Mistral 7B, Jiang et al. 2023) restricts each layer's attention to a fixed window — window W=4096 in Mistral, information propagated to tokens outside the window via stacked layers. KV cache per sliding layer is O(W × layers_local) rather than O(seq × layers). Modern mixed-attention designs alternate local and global: Gemma 2 interleaves local (W=4096) and global layers; GPT-OSS 120B's config specifies a mix of `sliding_attention` (W=128) and `full_attention` layers. The design trades off global-context fidelity for a major KV reduction.
 - **Attention sinks / streaming attention** (Xiao et al., ICLR 2024) exploit the observation that the first few tokens of a sequence get outsized attention regardless of content — keeping those "sinks" and evicting middle tokens preserves generation quality far better than naïve windowing. Integrated in TensorRT-LLM and HuggingFace Transformers; vLLM declined to implement ("not planned" per their issue tracker). Whether frontier-lab production stacks use streaming-style eviction is not publicly disclosed.
 
-<SideNote label="Sliding-window attention">
+<SideNotes>
+<SideNoteItem label="Sliding-window attention">
 Each attention layer only looks at the last W tokens, not the full history. KV cache cost stops growing past W. Information about earlier tokens still propagates upward through *stacked* layers — each layer carries forward a summary. Modern designs mix sliding and full-attention layers.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Attention sinks">
+<SideNoteItem label="Attention sinks">
 The empirical observation that the **first few tokens** of any sequence absorb a disproportionate share of attention regardless of content. Keeping those tokens in the KV cache (and evicting middle ones to save memory) preserves quality far better than naïvely keeping only the tail.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 PagedAttention works for the same reason DRAM controllers prefer reads from already-open rows, the same reason SSDs use super-pages striped across chips, and the same reason hard drives need defragmenting: at every layer of the memory hierarchy, the cost of an access is dominated by getting to the data, not reading it. Software that arranges related data spatially — same DRAM row, same flash page, same disk track — pays the move once and amortizes it across many reads. Most of what looks like architectural diversity below the application layer is one principle in different geometry.
 
@@ -334,13 +360,15 @@ PagedAttention works for the same reason DRAM controllers prefer reads from alre
 
 Every frontier model released since mid-2024 is a Mixture of Experts. DeepSeek V3 (December 2024) has 671B total parameters but only 37B activate on any given token. Llama 4 Maverick (April 2025) has 400B total / 17B active across 128 routed experts plus 1 shared expert. GPT-OSS 120B (OpenAI's open release) has ~117B total / 5.1B active across 128 experts. Qwen3-235B-A22B — the naming convention "A22B" = 22B activated — has 22B active over 128 experts. Only Anthropic hasn't confirmed Opus's architecture either way.
 
-<SideNote label="Mixture of Experts (MoE)">
+<SideNotes>
+<SideNoteItem label="Mixture of Experts (MoE)">
 Replace each transformer layer's single MLP with **N parallel experts** (each a smaller MLP) plus a tiny router network. The router scores all experts per token, picks top-K, and only those K run. **Total parameters scale with N; compute scales with K.** Cheaper per token at the cost of much bigger HBM footprint.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Active vs total parameters">
+<SideNoteItem label="Active vs total parameters">
 **Total** = all expert weights that have to be resident in HBM (the router might pick any of them on the next token). **Active** = only the K experts that actually compute for this token. The naming convention "A22B" = 22B active; "235B-A22B" means 235B total with 22B active.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 The mechanics: each transformer layer replaces its single feedforward MLP with N parallel experts plus a small router network. For every token, the router scores all experts, picks top-K, and only those K experts do the forward pass. DeepSeek-V3 uses top-8 of 256 routed experts plus 1 shared expert (9 total active per token). Llama 4 Maverick uses top-1 of 128 routed plus 1 shared (2 total). GPT-OSS 120B uses top-4. The Mixture of Experts Layer goes back to Shazeer et al. 2017 ("Outrageously Large Neural Networks," arXiv:1701.06538); Switch Transformer (Fedus, Zoph, Shazeer 2021, arXiv:2101.03961) simplified it to top-1 routing; Mixtral 8x7B (arXiv:2401.04088) brought the pattern to the open-weight frontier with top-2 of 8.
 
@@ -348,21 +376,23 @@ The mechanics: each transformer layer replaces its single feedforward MLP with N
 
 **How experts actually get served: expert parallelism.** You can't fit 256 experts on one GPU, so each GPU holds a subset of experts and every decode step involves an **all-to-all** communication — each token's router output tells the system which GPU has the expert it needs, and activations get shuffled across the pool. This is why NVL72 matters disproportionately for MoE: 72 GPUs inside a single NVLink domain mean the all-to-all traffic stays on 1.8 TB/s NVLink rather than crossing 400 Gbps InfiniBand. SGLang's large-scale EP deployment (12 nodes × 8 H100 = 96 H100s) serving DeepSeek-R1 reports **52.3K input tokens/sec and 22.3K output tokens/sec per node** on 2,000-token prompts — a per-8-GPU-node figure, not a per-GPU figure. NVIDIA's own wide-EP benchmarks on GB300 NVL72 show SGLang on DeepSeek-R1 up to ~25× the H200 throughput at matched latency.
 
-<SideNote label="Expert parallelism (EP)">
+<SideNotes>
+<SideNoteItem label="Expert parallelism (EP)">
 Spread the experts of an MoE across multiple GPUs. Each GPU holds a subset of experts. Every decode step requires shuffling each token's activations to the GPU that owns the expert the router chose for it (and back).
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="All-to-all">
+<SideNoteItem label="All-to-all">
 A collective where every GPU sends a different chunk of data to every other GPU. The standard primitive for expert-parallel MoE serving. Its latency is the dominant cost of MoE decode — which is why staying inside one NVLink domain (NVL72) matters disproportionately.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="NVL72 / NVLink domain">
+<SideNoteItem label="NVL72 / NVLink domain">
 NVIDIA's rack-scale topology: **72 GPUs** wired into a single NVLink switch fabric at ~1.8 TB/s per GPU. Inside that domain, all-to-all is ~50× faster than over InfiniBand between racks. NVL72 is why Blackwell-era MoE benchmarks blow out the previous generation — the model fits inside one copper domain.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="InfiniBand">
+<SideNoteItem label="InfiniBand">
 The conventional inter-server fabric for HPC and AI clusters. Typically 400–800 Gbps per port today. Roughly **20× slower than NVLink** per GPU. Cross-rack collectives go over IB; intra-rack stay on NVLink.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 **This is where the "~100× H100" InferenceMAX numbers come from.** The headline wins SemiAnalysis publishes — Blackwell/Rubin-class racks multiplying H100 throughput on specific benchmarks — are mostly MoE scenarios where NVL72 scale-up lets the all-to-all stay inside copper. For dense non-MoE models (Llama-3 70B, Qwen 72B), the generational uplift on the same benchmark collapses to a much smaller range. When a vendor reports a headline ratio, the first question to ask is: *which model, which interactivity point, which precision, MoE or dense?*
 
@@ -387,30 +417,34 @@ A small "draft" model proposes k future tokens cheaply. The big target model ver
 </SideNote>
 - **Disaggregated serving** (DistServe, Splitwise, Mooncake). Run prefill and decode on separate pools; ship KV cache between them. The two SLAs this optimizes: **TTFT (time to first token)** — how long the user waits before streaming starts, dominated by prefill — and **TPOT (time per output token)** — the inter-token cadence the user experiences, dominated by decode. Chat SLAs want both small simultaneously; colocating prefill and decode on the same GPU pool forces a compromise. A 2K-token Llama-70B prefill produces ~620 MB of cache that has to move to the decode GPU — roughly 12 ms on 400 Gbps RDMA, mostly hidden behind the first decode step; roughly 50 ms on 100 Gbps, which does hurt TTFT. This is the concrete mechanism linking inference architecture to optical-networking demand, not just "bigger cluster more fiber." DistServe reports 2–3.4× goodput on chat and code-completion workloads, where **goodput** = throughput meeting both TTFT and TPOT SLAs, not raw tokens/sec.
 
-<SideNote label="Disaggregated serving">
+<SideNotes>
+<SideNoteItem label="Disaggregated serving">
 Run prefill and decode on **separate GPU pools**, ship the KV cache between them. Each pool can be sized for its own bottleneck. Connecting them requires high-bandwidth RDMA between pools — the concrete mechanism linking inference architecture to optical-networking demand.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="TTFT / TPOT">
+<SideNoteItem label="TTFT / TPOT">
 **TTFT** = time to first token, the latency before streaming starts (dominated by prefill). **TPOT** = time per output token, the streaming cadence the user feels (dominated by decode). Chat SLAs want both small. They pull in opposite directions on a colocated pool, which is why disaggregation pays off.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="Goodput">
+<SideNoteItem label="Goodput">
 Throughput **conditioned on meeting both SLAs simultaneously**. A serving system that hits 100K tokens/sec at 10s TTFT has poor goodput; one that hits 60K tokens/sec at 200ms TTFT has higher goodput. The metric that matters when latency is part of the product.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 - **FP4 on Blackwell.** Dropping from FP16 to FP4 halves the bytes per weight twice over, directly buying throughput on a memory-bound workload. The "up to 100×" InferenceMAX number is true but narrow: it's specifically DeepSeek-R1 MoE on GB300 NVL72 at 116 tok/s/user interactivity, against a best-configured H100 FP8 disagg baseline. Decomposed roughly: ~2× from FP8→FP4, ~3–4× from H100→B200 generational uplift, ~3× from 72-GPU NVLink scale-up letting MoE all-to-all stay off InfiniBand, ~2× from MTP, plus superlinear scaling once the whole model fits in one NVLink domain. For dense non-MoE models (Llama-3 70B, Qwen2-72B), the gen-over-gen win collapses to ~3–5×. "100×" is a specific-benchmark claim, not a generic uplift.
 
-<SideNote label="FP4 / FP8 / BF16">
+<SideNotes>
+<SideNoteItem label="FP4 / FP8 / BF16">
 The dtype ladder for weights. **BF16** = 2 bytes/weight (Hopper-era default). **FP8** = 1 byte/weight (also Hopper, with quality calibration). **FP4** = 0.5 bytes/weight (Blackwell-only). Each halving doubles the maximum decode throughput on a bandwidth-bound workload — at the cost of more aggressive calibration to preserve quality.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="MFU (model FLOPs utilization)">
+<SideNoteItem label="MFU (model FLOPs utilization)">
 What fraction of the GPU's peak FLOPs your forward pass actually uses. Prefill on a well-batched workload: ~50–70%. Decode at batch-1: under 1%. Decode at batch-64: ~28%. **MFU is the headline efficiency metric** — every serving technique in this section is a different way to raise it.
-</SideNote>
+</SideNoteItem>
 
-<SideNote label="FLOPs / byte (arithmetic intensity)">
+<SideNoteItem label="FLOPs / byte (arithmetic intensity)">
 The ratio of compute to data movement for a given operation. The **roofline** on H100 is ~295 FLOPs/byte at BF16 — operations above that line are compute-bound, below are bandwidth-bound. Prefill sits well above. Decode at batch-1 sits well below. Batching shifts decode rightward toward the roofline.
-</SideNote>
+</SideNoteItem>
+</SideNotes>
 
 These headline numbers don't stack multiplicatively — Orca's 36.9× is against FasterTransformer's static-batching baseline; vLLM's 23× is against HuggingFace TGI v0.9 that already had basic continuous batching. But the cumulative effect is visible in actual pricing across three years, and it's the cleanest evidence that efficiency is a real phenomenon, not a narrative.
 
@@ -446,13 +480,33 @@ The top multiplier deserves its own walk-through because it's the demand shock t
 
 Before September 2024, when you sent a prompt to an LLM, the model produced a response directly. No hidden computation. The output tokens you paid for were the tokens you saw. Then OpenAI announced o1-preview on September 12, 2024, and the o1 blog post made an explicit claim that reframed the whole economics: *"o1 consistently improves with more reinforcement learning (train-time compute) and with more time spent thinking (test-time compute)."*
 
+<SideNote label="Train-time vs test-time compute">
+Two distinct phases the model burns compute on. **Train-time** is the one-time cost of building the model — billions of dollars spent once. **Test-time** is the per-request cost of running it — billed every API call. Pre-o1, only train-time scaled with quality; o1 made test-time a tunable knob too.
+</SideNote>
+
 Thinking in this sense is literal. The model generates a long internal reasoning chain — hidden from the user but counted against your token budget and billed at output rates. OpenAI's reasoning documentation states explicitly that reasoning tokens "are not visible via the API… they still occupy space in the model's context window and are billed as output tokens," and recommends reserving at least 25,000 tokens of headroom for reasoning plus outputs. Per the same guide, a simple query burns a few hundred reasoning tokens; a complex planning task burns "tens of thousands."
+
+<SideNote label="Reasoning tokens">
+Hidden chain-of-thought tokens the model generates before producing visible output. **You don't see them, but you pay for them at output rates.** Introduced by OpenAI o1 in September 2024 — the first time inference cost decoupled from output length. A simple query burns a few hundred; a hard planning task burns tens of thousands.
+</SideNote>
 
 The pricing tells the rest. At o1's December 5, 2024 API launch: $15 / $60 per million tokens for input / output. Gemini 2.5 Flash makes the split visible in real time — the same model bills output at $0.60/M with thinking off and **$3.50/M with thinking on**, a ~6× step from one flag, with a configurable `thinkingBudget` from 0 to 24,576 tokens per turn. DeepSeek R1 (January 20, 2025, arXiv:2501.12948) was the cost-side answer: $0.55 input / $2.19 output per million tokens, with `reasoning_content` returned in an explicit `<think>` tag — the first major open-weight reasoning model. At launch that's roughly 27× cheaper input and 27× cheaper output than o1 by arithmetic, though OpenAI's mid-2025 o3 price cut to $2 / $8 narrowed the gap substantially.
 
+<SideNote label="Thinking budget">
+A model-side parameter capping how many hidden reasoning tokens are allowed per turn — Gemini 2.5 Flash exposes it explicitly (`thinkingBudget`, 0–24,576). Higher budget → better answer, higher cost. **Setting it to 0 disables thinking and reverts to chat-mode pricing.** Makes the test-time-compute knob a direct user-facing dial.
+</SideNote>
+
 **The benchmark that made this concrete: ARC-AGI.** In December 2024, ARC Prize reported OpenAI o3 achieving 75.7% at low-compute settings and 87.5% at high-compute settings — at a reported ~$20/task and ~$3,000/task respectively, with the high-compute run using 172× more tokens than the low. In April 2025, ARC Prize and Toby Ord revised the cost estimates upward by roughly 10×, to **~$200/task low-compute and ~$30,000/task high-compute**. o3-high was subsequently dropped from the ARC Prize main chart because it exceeded the $10,000/task eligibility cap. A single hard reasoning task can burn billions of tokens of hidden thinking.
 
+<SideNote label="ARC-AGI">
+Abstraction and Reasoning Corpus — a benchmark of small visual reasoning puzzles designed to resist brute-force memorization. ARC Prize tracks public model scores **and** per-task compute cost. **The ~$30K/task number is what made reasoning-mode cost concrete to outsiders.** A single hard task can burn billions of tokens of hidden thinking.
+</SideNote>
+
 **METR measured the trajectory.** Their March 2025 paper introduced a metric — "50% time horizon," the length of task (measured in human-minutes) an AI completes with 50% success rate — and found it doubling roughly every 7 months from 2019 to 2025 across 11 frontier models. The January 2026 update ("Time Horizon 1.1") revised the post-2023 regime to **130.8 days — about 4.3 months**, with the task suite expanded from 170 to 228 tasks and 8-hour-plus tasks doubled from 14 to 31. Horizon is roughly proportional to tokens per task — so task-level compute demand is doubling every ~4 months *just from horizon extension*, before any growth in users or sessions.
+
+<SideNote label="METR 50% time horizon">
+METR (Model Evaluation & Threat Research) measures the length of task — in human-minutes — that a frontier model completes with 50% success rate. **Currently doubling every ~4 months.** Compute demand scales roughly linearly with horizon, so the metric doubles as a forward-leading indicator on per-task token consumption.
+</SideNote>
 
 **Why this matters for hardware.** Reasoning models don't produce more input tokens; they produce vastly more output tokens. Output-heavy workloads are decode-dominated, and decode is memory-bandwidth-bound — which means a reasoning-heavy inference mix shifts demand *hard* toward parts with high HBM bandwidth per dollar. The conventional wisdom that "reasoning = decode-bound" is widely repeated in inference-economics commentary but not rigorously quantified in any peer-reviewed source I can cite; frame it as directional. The direct economic evidence is cleaner: Claude Opus 4.7 launched April 16, 2026 at $5/$25 (down from Opus 3's $15/$75) and GPT-5.4 lists around $2.50/$15 — reasoning-tier prices are falling *and* reasoning-tier token consumption per task is rising. The compounding is why inference is on track to dominate training compute within this decade.
 
@@ -466,6 +520,10 @@ The multipliers are real and several are company-published:
 - **MCP tool definitions** run ~280–320 tokens each; a rack of five MCP servers with ~50 tools consumes 30–60K tokens before any user prompt.
 - **Long-horizon runtime**: Anthropic's Claude Sonnet 4.5 launch post documented a ~30-hour continuous autonomous coding run producing ~11,000 lines of code in a single session.
 
+<SideNote label="MCP">
+Model Context Protocol — a standard JSON description of available tools, included in every request so the model knows what it can call. *Glossed in detail at station 11 of the walkthrough.* Each tool definition runs 280–320 tokens; a typical agent session ships 30–60K tokens of MCP context before the user types anything.
+</SideNote>
+
 Efficiency has not kept up. Over the same period:
 
 - Anthropic's reported ARR has grown rapidly. End of 2025: ~$9B. March 2026 (Dylan on Dwarkesh): ~$20B. April 2026 (Dylan on Invest Like The Best): ~$35–40B with an asserted ~$10B of incremental monthly ARR. The $20B+ trajectory is corroborated by multiple trade outlets; the specific monthly-add figure is analyst assertion only.
@@ -473,9 +531,27 @@ Efficiency has not kept up. Over the same period:
 - **Claude Code adoption**: SemiAnalysis reports ~9.7% of daily GitHub commits contain Claude Code signatures as of March 2026, targeting 20% by EOY. SA publishes this in their free research; the methodology is theirs.
 - **H100 one-year rental contract price** rose from ~$1.70/hr (Oct 2025) to ~$2.35/hr (March 2026) per SemiAnalysis's rental tracker.
 
+<SideNotes>
+<SideNoteItem label="ARR">
+Annualized Run-Rate Revenue — current monthly revenue × 12, the SaaS shorthand for projecting annual revenue from current run-rate. **Not GAAP revenue.** Sensitive to a single outlier month; a useful direction-of-travel signal, not an audited number.
+</SideNoteItem>
+
+<SideNoteItem label="Throughput at scale">
+Sam Altman's "6+ billion tokens per minute" works out to **8.6 trillion tokens per day**, or ~100K tokens/sec sustained. At Claude's ~50 tok/s/user, that implies ~2,000 simultaneous users' worth of throughput per second. Not the active-user count — the active-token-emission count.
+</SideNoteItem>
+</SideNotes>
+
 Patel frames this with what he calls the Parkinson dynamic: each HBM capacity and bandwidth bump gets absorbed by designers expanding parameter counts, context lengths, and KV-cache footprints. Every efficiency win becomes next year's baseline. The broader economics history literature calls this Jevons' paradox.
 
+<SideNote label="Jevons' paradox">
+19th-century observation, William Stanley Jevons, on coal: when a resource gets cheaper, **total spend often rises rather than falls** because cheaper supply unlocks new use cases. Holds for AI compute right now — tokens got 280× cheaper between 2023 and 2026 while aggregate spending rose ~100,000×.
+</SideNote>
+
 Jevons is a regularity, not a law. It holds when three conditions stack: demand elasticity > 1 (cheaper means *more* total spend, not less), capability keeps compounding with compute (METR's task-horizon metric currently doubles every ~4 months), and the latent-use-case reservoir stays large (developer coding is maybe 5% saturated and is one of 20+ knowledge-work verticals). All three are intact right now — tokens got ~280× cheaper while aggregate spending rose ~100,000×, an implied log-log elasticity near 3. The dynamic breaks if horizon-doubling stalls past 12 months, if capex-to-ARR ratios invert, or if an efficiency gain large enough to outrun downstream capital accumulation ships all at once. All three are measurable; all three are on the catalyst list below.
+
+<SideNote label="Log-log elasticity">
+A measure of how aggressively demand expands when supply gets cheaper. **Elasticity 1 = cost-neutral expansion; elasticity 3 = a 10× price drop drives a 1,000× volume rise.** AI inference is currently running near 3, which is the math behind Jevons holding.
+</SideNote>
 
 ---
 

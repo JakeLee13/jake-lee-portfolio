@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>FDE README — Diagram Sketches</title>
+  <link rel="stylesheet" href="_tokens.css">
+  <style>
+    .figlist {
+      display: grid;
+      gap: var(--rhythm);
+      margin-top: var(--rhythm-2x);
+    }
+    .figlist a {
+      display: block;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--ink-100);
+      background: var(--surface);
+      text-decoration: none;
+      color: inherit;
+    }
+    .figlist a:hover {
+      border-color: var(--ink-300);
+    }
+    .figlist .id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .figlist .title {
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: var(--weight-medium);
+      color: var(--ink-700);
+      margin: 0.25rem 0 0.4rem 0;
+      letter-spacing: -0.01em;
+    }
+    .figlist .blurb {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-500);
+      max-width: 36rem;
+      line-height: 1.55;
+    }
+    .figlist .blurb em { font-family: var(--font-italic); font-style: normal; }
+
+    .embed {
+      margin-top: var(--rhythm-2x);
+      padding-top: var(--rhythm-2x);
+      border-top: 1px solid var(--ink-100);
+    }
+    .embed h2 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-400);
+      margin: 0 0 var(--rhythm) 0;
+      font-weight: normal;
+    }
+    iframe {
+      width: 100%;
+      border: 1px solid var(--ink-100);
+      background: var(--surface);
+      display: block;
+      margin-bottom: var(--rhythm-2x);
+    }
+    iframe.h-001 { height: 1620px; }
+    iframe.h-002 { height: 700px; }
+    iframe.h-003 { height: 980px; }
+    iframe.h-004 { height: 1080px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">style/sketches · fde-readme</div>
+    <h1>Diagrams for the FDE team monorepo README</h1>
+    <p class="intro">
+      Four hand-placed SVG figures, drafted against
+      <a href="../../diagrams.md">style/diagrams.md</a>. The thesis: every diagram
+      carries an argument the prose can't make as cleanly. Open each on its own
+      to iterate; scroll the embedded gallery below to compare them side by side.
+    </p>
+
+    <p class="intro" style="border-left: 1px solid var(--accent); padding: 0.4rem 0 0.4rem 1rem; background: var(--surface-paper);">
+      <strong style="color: var(--ink-700);">Now in progress →</strong>
+      a scroll-through explainer that weaves these figures together with prose
+      for an outside-reader audience.
+      <a href="../pantry-explainer/index.html">Open the Pantry explainer →</a>
+    </p>
+
+    <nav class="figlist">
+      <a href="fig-001-kitchen.html">
+        <div class="id">FIG_001</div>
+        <div class="title">The kitchen, three pantries</div>
+        <div class="blurb">
+          Three columns now: scaffolds/cookbooks/projects on disk, skills/tools at runtime,
+          and the Domo platform primitives <em>above both</em> — what we use but don't author.
+          Each container expanded with actual inventory (7 cookbooks, 9 skills, 39 tools,
+          the real project family).
+        </div>
+      </a>
+      <a href="fig-002-revradar-loop.html">
+        <div class="id">FIG_002</div>
+        <div class="title">RevRadar: the five-primitive loop</div>
+        <div class="blurb">
+          Five Domo primitives wired into a loop. The terracotta loop-back arrow is the
+          punchline — what makes the system get <em>better with use</em> instead of drifting.
+          The anti-pattern (vibecoded chat on Salesforce) sits faded below.
+        </div>
+      </a>
+      <a href="fig-003-architectures.html">
+        <div class="id">FIG_003</div>
+        <div class="title">Four architectures, one variable</div>
+        <div class="blurb">
+          Small multiples (Tufte §7): workflow / chatbot / agent / harness, drawn with
+          identical primitives. Solid arrows = developer-authored path. Dashed terracotta
+          arrows = model picks at runtime. The accent appears <em>only</em> where it earns its keep.
+        </div>
+      </a>
+      <a href="fig-004-harness-round.html">
+        <div class="id">FIG_004</div>
+        <div class="title">One round inside the harness</div>
+        <div class="blurb">
+          The bar-chart example, end to end. Three numbered callouts: system prompt →
+          <code>getSkillContext</code> → <code>create_card</code>. The two values that come
+          from the skill are underlined in terracotta — without the skill the model guesses
+          <em>"bar"</em> and the API 400s.
+        </div>
+      </a>
+    </nav>
+
+    <section class="embed">
+      <h2>Inline gallery — scroll to compare</h2>
+      <iframe class="h-001" src="fig-001-kitchen.html" title="FIG_001"></iframe>
+      <iframe class="h-002" src="fig-002-revradar-loop.html" title="FIG_002"></iframe>
+      <iframe class="h-003" src="fig-003-architectures.html" title="FIG_003"></iframe>
+      <iframe class="h-004" src="fig-004-harness-round.html" title="FIG_004"></iframe>
+    </section>
+  </main>
+</body>
+</html>
+</content>
+</invoke>

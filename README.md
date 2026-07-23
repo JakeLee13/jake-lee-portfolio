@@ -1,50 +1,15 @@
-# Jacob Lee | Portfolio
+# Jake Lee — portfolio
 
-Modern portfolio website built with Next.js, TypeScript, and Tailwind CSS.
+Personal site (Next.js 15 + MDX blog) at [jakeglee.com] (or wherever it deploys). Source for the deployed pages plus the research workspace that feeds the blog. See [CLAUDE.md](CLAUDE.md) for the four-workspace map and where to do which kind of work.
 
-## 🚀 Quick Start
+## Run
 
 ```bash
-# Install dependencies
 npm install
-
-# Run development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Start production server
-npm start
+npm run dev    # turbopack dev server on :3000
+npm run build  # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Stack
 
-## 📚 Tech Stack
-
-- **Framework:** Next.js 15 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Deployment:** Vercel
-
-## 🏗️ Project Structure
-
-```
-├── app/                # Next.js App Router pages
-│   ├── layout.tsx      # Root layout
-│   ├── page.tsx        # Home page
-│   └── globals.css     # Global styles
-├── components/         # React components
-│   └── ui/             # Reusable UI primitives
-├── lib/                # Utility functions
-├── public/             # Static assets
-└── CLAUDE.md           # AI coding assistant context
-```
-
-## 🔧 Development
-
-See [CLAUDE.md](./CLAUDE.md) for detailed project context, coding standards, and best practices.
-
-## 📝 License
-
-MIT
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind · Geist fonts · MDX via next-mdx-remote. Deployed on Vercel.

@@ -1,151 +1,46 @@
-# Claude Code Project Context
+# .claude/CLAUDE.md — site-code rules
 
-## Project Overview
-Personal portfolio website for Jacob Lee - Software Engineer and Data Scientist.
+This file is for agent behavior rules in the Next.js portion of the repo (`app/`, `components/`, `lib/`, `content/`, `public/`). Repo-level orientation lives in [../CLAUDE.md](../CLAUDE.md).
 
-**Tech Stack:**
-- Next.js 15 (App Router)
-- React 19
-- TypeScript
-- Tailwind CSS
-- Deployed on Vercel
+## Server vs client components
 
-## Project Goals
-1. Modern, clean portfolio showcasing work experience, projects, and skills
-2. Blog functionality with MDX support
-3. Learn Next.js best practices and modern web development
-4. SEO-optimized for professional discoverability
+Server Components by default. `"use client"` ONLY when the component uses browser APIs, hooks, or event handlers. Server today: `app/page.tsx`, `app/layout.tsx`, `app/blog/[slug]/page.tsx`, `app/blog/page.tsx`. Client today: `components/GraphBlob.tsx` (Three.js), `components/blog/ComputeIndexTracker.tsx` (SWR). Don't add new client components casually — check whether the work can be done on the server first.
 
-## Architecture Decisions
+## Blog component lifecycle
 
-### Why Next.js App Router?
-- Server Components for better performance
-- Built-in SEO features (metadata, sitemaps)
-- File-based routing for blog posts
-- MDX support for rich blog content
-- Industry standard for React applications
+A `components/blog/Foo.tsx` is alive only if at least one `content/blog/*.mdx` references `<Foo />`. When deleting a blog component, also remove its import + entry from the `mdxComponents` map in `app/blog/[slug]/page.tsx`. Don't keep components "for future use" — that's how this repo accumulated dead code that had to be cleaned up.
 
-### Why Vercel?
-- Full Next.js feature support (SSR, API routes)
-- Zero-config deployment
-- Preview deployments for PR reviews
-- Scales with future product development
+## Citing sources
 
-## Coding Standards
+Blog posts cite primary sources via `<SourceNote tier="...">`. Tiers: `primary` (peer-reviewed paper, official doc), `analyst` (research firm note), `speaker` (named individual on record), `derived` (community post / forum / forecast). Working pattern: `content/blog/compute-trades.mdx`. Same vocabulary in `botec/notes/anchors.md`.
 
-### Components
-- **Use Server Components by default** - only add `"use client"` when needed (interactivity, hooks, browser APIs)
-- **Keep components small and focused** - single responsibility
-- **Co-locate related code** - component + types in same file when simple
+## Fonts
 
-### TypeScript
-- **Strict mode enabled** - catch errors early
-- **Explicit return types** for functions (readability)
-- **Interface over type** for object shapes (extendable)
-- **Avoid `any`** - use `unknown` if type is truly unknown
+Geist only (`geist/font/sans` + `geist/font/mono`). The user's network has TLS proxy issues with Google Fonts and Substack, so `next/font/google` is unreliable. If a non-Geist font is genuinely required, use `next/font/local`.
 
-### Styling
-- **Tailwind utility classes** - prefer over custom CSS
-- **Responsive by default** - mobile-first approach
-- **Dark mode support** - using `dark:` variants
-- **Semantic HTML** - proper tags for accessibility
+## External-data components must degrade gracefully
 
-### File Structure
-```
-app/
-  layout.tsx          # Root layout
-  page.tsx            # Home page
-  blog/
-    page.tsx          # Blog listing
-    [slug]/
-      page.tsx        # Individual blog post
-components/
-  Header.tsx          # Shared header
-  Footer.tsx          # Shared footer
-  ui/                 # Reusable UI primitives
-lib/
-  utils.ts            # Utility functions
-public/
-  images/             # Static assets
-```
+Pattern at `components/blog/ComputeIndexTracker.tsx:131-151` — if `FINNHUB_API_KEY` is unset, render an "add API key" card, not an error. A blog post must remain readable when an env var is missing.
 
-## Anti-Patterns to Avoid
+## React anti-patterns to avoid
 
-### Don't Over-Engineer
-- ❌ Don't create abstractions for one-off code
-- ❌ Don't add features not explicitly requested
-- ❌ Don't refactor code unrelated to current task
-- ✅ Keep it simple, add complexity when needed
+Narrowed from the Vercel react-best-practices skill to what has actually bitten this repo:
+- **`rerender-use-ref-transient-values`** — values that update every frame (RAF callbacks, animation tickers) belong in refs, not state. Update DOM imperatively. See the working pattern at `components/GraphBlob.tsx` (`similarityRef`).
+- **`rerender-derived-state-no-effect`** — derive state during render, not in `useEffect`.
+- **`rerender-no-inline-components`** — don't define components inside other components.
+- **`bundle-analyzable-paths`** — keep imports statically analyzable. Don't dynamically construct module paths.
 
-### Don't Over-Complicate
-- ❌ Don't use Client Components when Server Components suffice
-- ❌ Don't create custom hooks for trivial logic
-- ❌ Don't add error boundaries everywhere (only at key boundaries)
-- ✅ Start simple, add features incrementally
+## No speculative docs
 
-### Don't Bloat
-- ❌ Don't add unnecessary dependencies
-- ❌ Don't include unused code "for future use"
-- ❌ Don't create wrappers around libraries without good reason
-- ✅ Add dependencies only when they solve real problems
+Don't write `HANDOFF_NOTES.md`-style scratch markdown at root or anywhere else. If a workspace genuinely needs orientation, add it to that workspace's leaf README. The root `CLAUDE.md` is the one place for cross-workspace orientation.
 
-## Development Workflow
+## Cite file:line when you reference behavior
 
-### Starting Dev Server
-```bash
-npm run dev
-```
-Access at `http://localhost:3000` (with Turbopack for fast refresh)
+Verifiability over trust. "The tracker degrades to an empty-state card" is weaker than "see ComputeIndexTracker.tsx:131-151."
 
-### Building for Production
-```bash
-npm run build
-npm start
-```
+## Commands
 
-### Linting
-```bash
-npm run lint
-```
-
-## Deployment
-
-### Vercel Setup (First Time)
-1. Push code to GitHub
-2. Import repository at vercel.com
-3. Vercel auto-detects Next.js, deploys automatically
-4. Every push to `main` triggers deployment
-5. Preview URLs for all PRs
-
-### Environment Variables
-Add sensitive keys in Vercel dashboard (Settings → Environment Variables).
-Never commit `.env` files.
-
-## Content from Old Site
-
-**Sections to migrate:**
-- Header: Jacob Lee, location, introduction
-- Academic Background: University of Utah education
-- Work Experience: Domo internship, Teaching Assistant roles
-- Projects: ML, Statistics, Linear Algebra, Databases
-- Skills: Python, SQL, React, Pandas, PyTorch, Tableau, certifications
-- Blog: To be built (was placeholder in old site)
-
-**Old Layout:**
-Two-panel design with fixed sidebar and scrollable content.
-Consider modern alternative: single-column responsive layout.
-
-## Learning Resources
-
-- [Next.js Docs](https://nextjs.org/docs)
-- [React Server Components](https://react.dev/reference/rsc/server-components)
-- [Tailwind CSS](https://tailwindcss.com/docs)
-- [Vercel Guides](https://vercel.com/guides)
-
-## Notes for Claude Code
-
-- **Check assumptions** - ask clarifying questions before implementing
-- **Surface tradeoffs** - present options when multiple approaches exist
-- **Keep context tight** - focus on current task, avoid scope creep
-- **Test incrementally** - build in small steps, verify each works
-- **Clean up after yourself** - remove dead code, unused imports
+- `npm run dev` — Turbopack dev server on :3000
+- `npm run build` — production build (must pass before merging)
+- `npx tsc --noEmit` — typecheck (also runs via PostToolUse hook on every Write/Edit)
+- `npm run lint` — eslint via next lint

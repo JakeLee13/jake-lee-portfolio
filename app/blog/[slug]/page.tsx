@@ -14,7 +14,7 @@ import { AllocationTable } from "@/components/blog/AllocationTable";
 import { Scorecard } from "@/components/blog/Scorecard";
 import { SAPortfolioTable } from "@/components/blog/SAPortfolioTable";
 import { VerdictBox } from "@/components/blog/VerdictBox";
-import { SideNote } from "@/components/blog/SideNote";
+import { SideNote, SideNotes, SideNoteItem } from "@/components/blog/SideNote";
 import { ComputeIndexTracker } from "@/components/blog/ComputeIndexTracker";
 import { BlogImage } from "@/components/blog/BlogImage";
 import { EUVSupplyChain } from "@/components/blog/EUVSupplyChain";
@@ -29,6 +29,7 @@ import { FiveMultipliers } from "@/components/blog/FiveMultipliers";
 import { MarginStack } from "@/components/blog/MarginStack";
 import { RotationTable } from "@/components/blog/RotationTable";
 import { CatalystWatch } from "@/components/blog/CatalystWatch";
+import { CodeCollapse } from "@/components/blog/CodeCollapse";
 import { LayerPipeline } from "@/components/blog/revradar/LayerPipeline";
 import { ContextFunnel } from "@/components/blog/revradar/ContextFunnel";
 import { ActionRoutingFlow } from "@/components/blog/revradar/ActionRoutingFlow";
@@ -48,6 +49,8 @@ const mdxComponents = {
   SAPortfolioTable,
   VerdictBox,
   SideNote,
+  SideNotes,
+  SideNoteItem,
   ComputeIndexTracker,
   BlogImage,
   EUVSupplyChain,
@@ -62,6 +65,7 @@ const mdxComponents = {
   MarginStack,
   RotationTable,
   CatalystWatch,
+  CodeCollapse,
   LayerPipeline,
   ContextFunnel,
   ActionRoutingFlow,

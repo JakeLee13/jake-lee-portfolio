@@ -6,11 +6,9 @@ import { embeddingNodes, cosineSimilarity } from '@/lib/embeddings-mock-data'
 
 export function GraphBlob() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const similarityRef = useRef<HTMLDivElement>(null)
   const [highlightedNode1, setHighlightedNode1] = useState(1)
   const [highlightedNode2, setHighlightedNode2] = useState(2)
-  const [similarity, setSimilarity] = useState(0)
-  const [dotProduct, setDotProduct] = useState(0)
-  const [isHovered, setIsHovered] = useState(false)
   const [hoveredNode, setHoveredNode] = useState<{ label: string; x: number; y: number } | null>(null)
 
   useEffect(() => {
@@ -221,13 +219,15 @@ export function GraphBlob() {
       const highlightPoints2 = [centerPos, targetPos2]
       highlightLine2.geometry.setFromPoints(highlightPoints2)
 
-      // Calculate cosine similarity and dot product between the two vectors from origin
+      // Cosine similarity between the two highlighted vectors. Write to the
+      // DOM directly (rerender-use-ref-transient-values) — the value updates
+      // every frame, but only this number changes visually, so we skip React.
       const vec1 = [targetPos1.x, targetPos1.y, targetPos1.z]
       const vec2 = [targetPos2.x, targetPos2.y, targetPos2.z]
       const sim = cosineSimilarity(vec1, vec2)
-      const dot = vec1[0] * vec2[0] + vec1[1] * vec2[1] + vec1[2] * vec2[2]
-      setSimilarity(sim)
-      setDotProduct(dot)
+      if (similarityRef.current) {
+        similarityRef.current.textContent = sim.toFixed(3)
+      }
 
       renderer.render(scene, camera)
     }
@@ -329,7 +329,7 @@ export function GraphBlob() {
         </div>
         <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
           <div className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">similarity</div>
-          <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{similarity.toFixed(3)}</div>
+          <div ref={similarityRef} className="text-lg font-bold text-gray-900 dark:text-gray-100">0.000</div>
         </div>
       </div>
     </div>

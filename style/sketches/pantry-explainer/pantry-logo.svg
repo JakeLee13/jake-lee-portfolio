@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Pantry mark — 3x3 shelf grid, one accented cell -->
+  <!-- Surface: warm paper. Strokes: diagram line. Accent: terracotta. -->
+
+  <!-- paper -->
+  <rect x="0" y="0" width="300" height="300" fill="#F5EFE6"/>
+
+  <!-- frame (outer hairline, 1.5px) -->
+  <rect x="60" y="60" width="180" height="180"
+        fill="none" stroke="#1F1B17" stroke-width="1.5"/>
+
+  <!-- accented cell: top-row middle, accent-tint fill behind grid -->
+  <rect x="120" y="60" width="60" height="60"
+        fill="#F4DBC9" stroke="#B5562B" stroke-width="1.5"/>
+
+  <!-- inner grid (vertical dividers) -->
+  <line x1="120" y1="60" x2="120" y2="240" stroke="#1F1B17" stroke-width="1"/>
+  <line x1="180" y1="60" x2="180" y2="240" stroke="#1F1B17" stroke-width="1"/>
+
+  <!-- inner grid (horizontal dividers) -->
+  <line x1="60"  y1="120" x2="240" y2="120" stroke="#1F1B17" stroke-width="1"/>
+  <line x1="60"  y1="180" x2="240" y2="180" stroke="#1F1B17" stroke-width="1"/>
+
+  <!-- shelf "feet" — two short ticks under the frame, evokes a standing shelf -->
+  <line x1="78"  y1="240" x2="78"  y2="252" stroke="#1F1B17" stroke-width="1.5"/>
+  <line x1="222" y1="240" x2="222" y2="252" stroke="#1F1B17" stroke-width="1.5"/>
+
+  <!-- wordmark, departure-mono-ish via system mono, tracked uppercase -->
+  <text x="150" y="278"
+        text-anchor="middle"
+        font-family="'Departure Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+        font-size="12"
+        letter-spacing="3.6"
+        fill="#1F1B17">PANTRY</text>
+</svg>

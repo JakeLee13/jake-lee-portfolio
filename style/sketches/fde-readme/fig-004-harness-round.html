@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>FIG_004 — The preview-first loop, one round</title>
+  <link rel="stylesheet" href="_tokens.css">
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">fde/ readme — figure 004</div>
+    <h1>The preview-first loop, one round</h1>
+    <p class="intro">
+      <em>"Make a bar chart of revenue by region from the Sales dataset."</em>
+      The tool is the verb that hits the endpoint. The skill is the manual that tells the model
+      how to fill in the body. <strong>Preview</strong> is the safety gate. The <strong>verifier</strong> is the close.
+      You need all four to keep cards from rendering zero rows.
+    </p>
+
+    <figure>
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 820 760"
+             xmlns="http://www.w3.org/2000/svg"
+             stroke="var(--diagram-line)"
+             stroke-width="1.25"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             fill="none"
+             font-family="var(--font-mono)"
+             font-size="11">
+
+          <defs>
+            <marker id="h-arrow" viewBox="0 0 8 6" refX="7" refY="3"
+                    markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 7 3 L 0 6 z" fill="var(--diagram-line)" stroke="none"/>
+            </marker>
+            <marker id="h-arrow-accent" viewBox="0 0 8 6" refX="7" refY="3"
+                    markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 7 3 L 0 6 z" fill="var(--accent)" stroke="none"/>
+            </marker>
+            <marker id="h-arrow-muted" viewBox="0 0 8 6" refX="7" refY="3"
+                    markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 7 3 L 0 6 z" fill="var(--ink-400)" stroke="none"/>
+            </marker>
+          </defs>
+
+          <!-- ====================================================== -->
+          <!-- Column 1 (x=48..96): step numbers                       -->
+          <!-- Column 2 (x=110..380): label + tool                     -->
+          <!-- Column 3 (x=400..420): vertical spine                   -->
+          <!-- Column 4 (x=440..780): outcome / what the model learns  -->
+          <!-- ====================================================== -->
+
+          <!-- Vertical spine running through all phases -->
+          <line x1="410" y1="56" x2="410" y2="700"
+                stroke="var(--ink-200)" stroke-width="1"
+                stroke-dasharray="2 4"/>
+
+          <!-- ================ PHASE 1: UNDERSTAND ================ -->
+          <g transform="translate(48, 56) rotate(-1.5)">
+            <circle cx="0" cy="0" r="12"
+                    fill="var(--diagram-paper)"
+                    stroke="var(--diagram-line)" stroke-width="1.25"/>
+            <text x="0" y="3.5" text-anchor="middle"
+                  font-size="11" fill="var(--diagram-line)" stroke="none">
+              1
+            </text>
+          </g>
+
+          <text x="76" y="52" font-size="10" letter-spacing="0.12em"
+                fill="var(--ink-400)" stroke="none">
+            UNDERSTAND · read-only
+          </text>
+          <text x="76" y="72" font-size="13"
+                fill="var(--diagram-line)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            What's in the dataset?
+          </text>
+
+          <!-- tool calls -->
+          <g transform="translate(110, 88)">
+            <rect x="0" y="0" width="270" height="48"
+                  fill="var(--surface-tint)" stroke="var(--ink-200)"/>
+            <text x="14" y="22" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              get_dataset_schema(...)
+            </text>
+            <text x="14" y="38" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              query_dataset(...)
+            </text>
+          </g>
+
+          <!-- outcome -->
+          <text x="440" y="106" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)">
+            Column names, types, real filter values.
+          </text>
+          <text x="440" y="124" font-size="11"
+                fill="var(--ink-400)" stroke="none"
+                font-family="var(--font-sans)" font-style="italic">
+            Cheap and repeatable.
+          </text>
+
+          <!-- ================ PHASE 2: LOAD THE RECIPE ================ -->
+          <g transform="translate(48, 180) rotate(0.5)">
+            <circle cx="0" cy="0" r="12"
+                    fill="var(--diagram-paper)"
+                    stroke="var(--diagram-line)" stroke-width="1.25"/>
+            <text x="0" y="3.5" text-anchor="middle"
+                  font-size="11" fill="var(--diagram-line)" stroke="none">
+              2
+            </text>
+          </g>
+
+          <text x="76" y="176" font-size="10" letter-spacing="0.12em"
+                fill="var(--ink-400)" stroke="none">
+            LOAD THE RECIPE · skill loads into conversation
+          </text>
+          <text x="76" y="196" font-size="13"
+                fill="var(--diagram-line)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            Which of 207 chart types is "a bar chart"?
+          </text>
+
+          <g transform="translate(110, 212)">
+            <rect x="0" y="0" width="270" height="32"
+                  fill="var(--surface-tint)" stroke="var(--ink-200)"/>
+            <text x="14" y="20" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              get_skill_context("card-creation")
+            </text>
+          </g>
+
+          <text x="440" y="220" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)">
+            ~3,000 tokens land in conversation:
+          </text>
+          <g font-family="var(--font-mono)" font-size="11" fill="var(--diagram-line)" stroke="none">
+            <text x="440" y="240">├ chart-type catalog (curated, not 200+)</text>
+            <text x="440" y="256">├ column mapping rules (ITEM/VALUE/SERIES)</text>
+            <text x="440" y="272">└ known-bad-payload gotchas</text>
+          </g>
+
+          <!-- ================ PHASE 3: PREVIEW (THE GATE) ================ -->
+          <!-- terracotta-accented because this is the mandatory step -->
+          <g transform="translate(48, 312) rotate(-1)">
+            <circle cx="0" cy="0" r="12"
+                    fill="var(--accent-tint)"
+                    stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="0" y="3.5" text-anchor="middle"
+                  font-size="11" fill="var(--accent)" stroke="none">
+              3
+            </text>
+          </g>
+
+          <text x="76" y="308" font-size="10" letter-spacing="0.12em"
+                fill="var(--accent)" stroke="none">
+            PREVIEW · the safety gate · read-only
+          </text>
+          <text x="76" y="328" font-size="13"
+                fill="var(--diagram-line)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            Does the payload actually <tspan font-family="var(--font-italic)" font-style="normal">work</tspan>?
+          </text>
+
+          <g transform="translate(110, 344)">
+            <!-- accent border = mandatory -->
+            <rect x="0" y="0" width="270" height="48"
+                  fill="var(--surface-tint)" stroke="var(--accent)"
+                  stroke-width="1.5"/>
+            <text x="14" y="22" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              preview_card({
+            </text>
+            <text x="14" y="38" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              chartType: "badge_vert_bar", …
+            </text>
+            <!-- accent underline on the value from the skill -->
+            <line x1="110" y1="42" x2="232" y2="42"
+                  stroke="var(--accent)" stroke-width="1.5"/>
+          </g>
+
+          <text x="440" y="362" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)">
+            Validates chart-type shape · runs representative SQL.
+          </text>
+          <text x="440" y="380" font-size="11"
+                fill="var(--accent)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            #1 cause of broken cards: skipping this.
+          </text>
+
+          <!-- big bracket on the right calling out "the gate" -->
+          <g stroke="var(--accent)" stroke-width="1" fill="none">
+            <line x1="780" y1="320" x2="788" y2="320"/>
+            <line x1="788" y1="320" x2="788" y2="400"/>
+            <line x1="788" y1="400" x2="780" y2="400"/>
+          </g>
+          <text x="794" y="364" font-size="9" letter-spacing="0.1em"
+                fill="var(--accent)" stroke="none"
+                transform="rotate(90 794 364)">
+            MANDATORY
+          </text>
+
+          <!-- ================ PHASE 4: CONFIRM + WRITE ================ -->
+          <g transform="translate(48, 452) rotate(-0.5)">
+            <circle cx="0" cy="0" r="12"
+                    fill="var(--diagram-paper)"
+                    stroke="var(--diagram-line)" stroke-width="1.25"/>
+            <text x="0" y="3.5" text-anchor="middle"
+                  font-size="11" fill="var(--diagram-line)" stroke="none">
+              4
+            </text>
+          </g>
+
+          <text x="76" y="448" font-size="10" letter-spacing="0.12em"
+                fill="var(--ink-400)" stroke="none">
+            CONFIRM + WRITE · the verb hits the endpoint
+          </text>
+          <text x="76" y="468" font-size="13"
+                fill="var(--diagram-line)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            Describe to user → get explicit yes → persist.
+          </text>
+
+          <g transform="translate(110, 484)">
+            <rect x="0" y="0" width="270" height="32"
+                  fill="var(--surface-tint)" stroke="var(--ink-200)"/>
+            <text x="14" y="20" font-size="12"
+                  fill="var(--diagram-line)" stroke="none">
+              create_card({ … })
+            </text>
+          </g>
+
+          <text x="440" y="492" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)">
+            <tspan font-family="var(--font-mono)" font-size="11">PUT /api/content/v3/cards/kpi?pageId=…</tspan>
+          </text>
+          <text x="440" y="510" font-size="11"
+                fill="var(--ink-400)" stroke="none"
+                font-family="var(--font-sans)" font-style="italic">
+            Via the Code Engine apiProxy. Write op; not idempotent.
+          </text>
+
+          <!-- ================ PHASE 5: VERIFIER (AUTOMATIC) ================ -->
+          <g transform="translate(48, 580) rotate(1)">
+            <circle cx="0" cy="0" r="12"
+                    fill="var(--accent-tint)"
+                    stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="0" y="3.5" text-anchor="middle"
+                  font-size="11" fill="var(--accent)" stroke="none">
+              5
+            </text>
+          </g>
+
+          <text x="76" y="576" font-size="10" letter-spacing="0.12em"
+                fill="var(--accent)" stroke="none">
+            VERIFIER · automatic · code-level, not LLM
+          </text>
+          <text x="76" y="596" font-size="13"
+                fill="var(--diagram-line)" stroke="none"
+                font-family="var(--font-sans)" font-weight="500">
+            Did the card actually <tspan font-family="var(--font-italic)" font-style="normal">render</tspan>?
+          </text>
+
+          <g transform="translate(110, 612)">
+            <rect x="0" y="0" width="270" height="68"
+                  fill="var(--surface)" stroke="var(--accent)"
+                  stroke-width="1.5"/>
+            <text x="14" y="22" font-size="11"
+                  fill="var(--diagram-line)" stroke="none">
+              ├ reread definition
+            </text>
+            <text x="14" y="40" font-size="11"
+                  fill="var(--diagram-line)" stroke="none">
+              ├ fetch rendered data
+            </text>
+            <text x="14" y="58" font-size="11"
+                  fill="var(--diagram-line)" stroke="none">
+              └ count rows · sample values
+            </text>
+          </g>
+
+          <text x="440" y="624" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)">
+            Appends to tool result, model reads before replying:
+          </text>
+          <text x="440" y="646" font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-mono)">
+            "Card renders 12 rows. Sample: …"
+          </text>
+          <text x="440" y="664" font-size="11"
+                fill="var(--accent)" stroke="none"
+                font-family="var(--font-mono)" font-weight="500">
+            "RED FLAG: 0 rows rendered"
+          </text>
+          <text x="440" y="682" font-size="11"
+                fill="var(--ink-400)" stroke="none"
+                font-family="var(--font-sans)" font-style="italic">
+            Don't tell the user "done" if this is red.
+          </text>
+
+          <!-- ================ ARROWS BETWEEN PHASES ================ -->
+          <!-- vertical arrows on the spine -->
+          <g stroke="var(--diagram-line)" stroke-width="1.25">
+            <line x1="410" y1="148" x2="410" y2="172"
+                  marker-end="url(#h-arrow)"/>
+            <line x1="410" y1="256" x2="410" y2="296"
+                  marker-end="url(#h-arrow)"/>
+            <!-- preview → write: tinted slightly different to read as "the gate" -->
+            <line x1="410" y1="404" x2="410" y2="444"
+                  stroke="var(--diagram-line)" stroke-width="1.25"
+                  marker-end="url(#h-arrow)"/>
+            <line x1="410" y1="528" x2="410" y2="572"
+                  marker-end="url(#h-arrow)"/>
+          </g>
+
+          <!-- ================ FOOTER BRACKETS ================ -->
+          <!-- the three "tiers" — separating skill / tool / verifier home -->
+          <g stroke="var(--ink-300)" stroke-width="1" fill="none">
+            <!-- bracket for skill -->
+            <line x1="396" y1="200" x2="392" y2="200"/>
+            <line x1="392" y1="200" x2="392" y2="260"/>
+            <line x1="392" y1="260" x2="396" y2="260"/>
+          </g>
+          <text x="384" y="234" text-anchor="end"
+                font-size="9" letter-spacing="0.1em"
+                fill="var(--ink-400)" stroke="none">
+            SKILL
+          </text>
+
+          <g stroke="var(--ink-300)" stroke-width="1" fill="none">
+            <line x1="396" y1="344" x2="392" y2="344"/>
+            <line x1="392" y1="344" x2="392" y2="516"/>
+            <line x1="392" y1="516" x2="396" y2="516"/>
+          </g>
+          <text x="384" y="432" text-anchor="end"
+                font-size="9" letter-spacing="0.1em"
+                fill="var(--ink-400)" stroke="none">
+            TOOLS
+          </text>
+
+          <g stroke="var(--ink-300)" stroke-width="1" fill="none">
+            <line x1="396" y1="612" x2="392" y2="612"/>
+            <line x1="392" y1="612" x2="392" y2="680"/>
+            <line x1="392" y1="680" x2="396" y2="680"/>
+          </g>
+          <text x="384" y="650" text-anchor="end"
+                font-size="9" letter-spacing="0.1em"
+                fill="var(--ink-400)" stroke="none">
+            CODE
+          </text>
+
+          <!-- bottom tagline -->
+          <text x="410" y="730" text-anchor="middle"
+                font-size="11"
+                fill="var(--ink-500)" stroke="none"
+                font-family="var(--font-sans)" font-style="italic">
+            Compile invariants. Prompt decisions. Verify outcomes.
+          </text>
+
+        </svg>
+      </div>
+      <figcaption>
+        <span class="fig-id">FIG_004</span>
+        <span class="caption">
+          The real workflow per <em>skills/card-creation/SKILL.md</em>: not three steps but five.
+          Phase 3 (preview) is the safety gate the skill calls mandatory; phase 5 (verifier)
+          is automatic, code-level, and the only thing that catches a card the API accepted
+          but renders zero rows.
+        </span>
+        <span class="tier">primary · skills/card-creation/SKILL.md</span>
+      </figcaption>
+    </figure>
+
+    <nav class="nav">
+      <a href="fig-003-architectures.html">← fig 003</a>
+      <a href="index.html">index</a>
+      <a href="fig-005-skill-enrichment.html">fig 005 — skill enrichment →</a>
+    </nav>
+  </main>
+</body>
+</html>
+</content>
+</invoke>

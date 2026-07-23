@@ -1,0 +1,79 @@
+---
+perspective: "Western Moral / Enlightenment"
+last_updated: "2026-04-10"
+confidence: "first draft"
+sources_used: "Wikipedia extraction, Deutsch essay, Netanyahu interview, Kushner interview"
+---
+
+# The Israel-Palestine-Iran Conflict Through a Western Moral / Enlightenment Lens
+
+## Core Framework
+
+The Western Enlightenment tradition evaluates political conflicts through a set of principles that emerged from the 17th and 18th centuries and were codified into international law across the 19th and 20th. The core commitments include:
+
+- **Individual rights.** Every person possesses inherent dignity and inalienable rights — life, liberty, property, due process — regardless of ethnicity, religion, or nationality.
+- **Self-determination.** Peoples have the right to govern themselves. This principle, championed by Woodrow Wilson and enshrined in the UN Charter, holds that colonial subjects and stateless nations deserve sovereignty.
+- **Democratic governance.** Legitimate government derives from the consent of the governed. Authority imposed without representation is, by definition, illegitimate.
+- **Rule of law.** Disputes between nations, like disputes between individuals, should be adjudicated by neutral legal standards — treaties, conventions, UN resolutions — not by raw power.
+- **Proportionality in war.** Even in justified self-defense, the means must be proportionate to the threat. Civilian life carries moral weight that constrains military action. The laws of armed conflict (Geneva Conventions, customary international humanitarian law) codify this.
+- **Human rights universalism.** These principles apply to everyone equally. A framework that protects rights selectively — for one population but not another living under the same authority — fails its own test.
+
+This is the lens that Western liberal democracies, international institutions, major human rights organizations, and much of international legal scholarship bring to the conflict. Its power lies in its claim to neutrality: it offers a standard that can evaluate both sides without privileging either. Its weakness, as we will see, is that neutrality is harder to maintain in practice than in theory.
+
+## How This Perspective Reads the History
+
+**The Balfour Declaration (1917) and the Mandate period.** Through an Enlightenment lens, the Balfour Declaration is immediately problematic. A colonial power promised a "national home" for one people in a territory overwhelmingly inhabited by another, without consulting the existing population. The declaration's caveat — that "nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities" — acknowledged the tension but did nothing to resolve it. The framework notices that the Arab majority in Palestine was referred to only negatively, as "non-Jewish communities," and was given no political agency in decisions about its own land.
+
+**The 1947 UN Partition Plan.** The numbers are stark under any lens, but especially a rights-based one. The partition allocated 56% of the land to the Jewish population, which comprised roughly 33% of the total population and owned approximately 7% of the land. The Arab majority rejected the plan; the Enlightenment framework understands why. Self-determination means the majority population of a territory should not have its land partitioned and allocated to a minority without consent. At the same time, the framework also recognizes that Jews — fresh from the Holocaust, stateless, and persecuted — had a legitimate claim to self-determination and safety. This is the first of many points where the lens strains under competing valid claims.
+
+**The 1948 War and the Nakba.** Between 700,000 and 750,000 Palestinians were displaced during the 1948 war. Whether through direct expulsion, psychological warfare, or flight from violence, the result was the same: a massive population lost its homes, property, and homeland. The Enlightenment framework evaluates this as a catastrophic violation of individual rights. The right of return, or at minimum the right to compensation, follows naturally from liberal property and residency principles. That these refugees and their descendants remain in camps more than 75 years later — stateless, often without full citizenship in their host countries — is a sustained injustice by any rights-based measure.
+
+**The 1967 occupation and settlements.** Israel's military control over the West Bank and Gaza, now spanning nearly six decades, presents the sharpest challenge to the Enlightenment lens. Israel governs millions of Palestinians who cannot vote in Israeli elections, do not enjoy equal legal protections, and live under military law while Israeli settlers in the same territory live under Israeli civil law. This is a two-tiered legal system imposed without consent — precisely the kind of arrangement the Enlightenment tradition was built to oppose. The settlements themselves are illegal under international law: the Fourth Geneva Convention prohibits an occupying power from transferring its civilian population into occupied territory. The International Court of Justice affirmed this in 2004. UN Security Council Resolution 2334 (2016) reaffirmed it. Yet settlements continue expanding. The framework asks: what is the point of international law if the most clearly established rules are unenforced?
+
+**Oslo, Camp David, and the peace process.** The Enlightenment lens evaluates peace processes by their structure and outcomes, not just their intentions. Oslo created a framework for Palestinian self-governance, but it was asymmetric: Israel retained control of borders, water, movement, and security, while the Palestinian Authority governed an archipelago of disconnected zones. Camp David (2000) is often cited as proof that Palestinians rejected peace, but the Enlightenment framework examines what was actually offered — a non-contiguous state without full sovereignty, without control of its borders or airspace, and with major settlement blocs annexed. A framework built on self-determination asks whether that constituted a genuine offer of statehood. The Arab Peace Initiative of 2002 offered Israel full normalization with the entire Arab world in exchange for full withdrawal to 1967 borders and a just resolution for refugees. Israel never formally accepted or engaged with it. The framework notes that this was the most comprehensive peace offer in the conflict's history, and its rejection complicates the narrative that only one side refuses compromise.
+
+**The intifadas and political violence.** The Enlightenment framework condemns violence against civilians categorically. Suicide bombings targeting Israeli buses and cafes during the Second Intifada are moral atrocities under any rights-based system. Hamas's charter and its use of terrorism are indefensible. But the framework also asks about context and cause: What political conditions produce such violence? When an occupied population has no legal avenue for redress, no political representation, and no realistic path to sovereignty, the liberal tradition — which was born partly from revolution against unjust authority — must grapple honestly with the question of resistance versus terrorism. This does not excuse targeting civilians. It does demand an accounting of the conditions that precede the violence.
+
+**October 7, 2023, and its aftermath.** The Hamas attack killed 1,139 Israelis — a horrific act of mass violence against civilians that the Enlightenment framework condemns without equivocation. Israel's right to self-defense is recognized under international law. But the framework applies the same standards to the response: proportionality, distinction between combatants and civilians, and protection of civilian life. The subsequent military campaign in Gaza killed over 68,000 Palestinians, displaced nearly the entire population, and destroyed vast civilian infrastructure. The casualty ratio — roughly 60:1 — challenges any proportionality analysis. The framework asks whether the means deployed were consistent with international humanitarian law, and whether military objectives could have been achieved with less devastation.
+
+**Netanyahu's stated vision.** When the Israeli Prime Minister explicitly states that Israel should maintain permanent security control "from the river to the sea," the Enlightenment framework identifies this as a description of indefinite military rule over millions of people without political rights — a condition incompatible with every principle the liberal order claims to uphold. If there is no path to Palestinian sovereignty and no path to equal citizenship, then the framework has a word for what remains: permanent subjugation.
+
+## What This Perspective Gets Right
+
+The Enlightenment framework has genuine strengths that other lenses lack.
+
+**It can evaluate both sides by the same standard.** Unlike nationalist or religious frameworks, which are inherently partial, the rights-based approach applies identical criteria to Israeli and Palestinian actions. This is not a trivial achievement. It means acknowledging both Jewish suffering and Palestinian suffering, both Israeli security needs and Palestinian rights, without treating one as automatically overriding the other.
+
+**International law provides a concrete benchmark.** Rather than arguing from identity or historical narrative — arenas where the conflict becomes an infinite regress of competing claims — international law offers specific, negotiated standards. Settlements are illegal. Collective punishment is illegal. Targeting civilians is illegal. These standards were not imposed by one side; they were developed through multilateral processes. They provide something rare in this conflict: common ground for evaluation.
+
+**It identifies the occupation as the structural problem.** Whatever one believes about the conflict's origins, the Enlightenment framework correctly identifies that governing millions of people for decades without political rights is not a temporary security measure — it is a political arrangement, and an unjust one. This insight cuts through a great deal of rhetorical fog.
+
+**It takes civilian casualties seriously on both sides.** The framework's insistence on proportionality and distinction means that neither Hamas rockets nor Israeli airstrikes on dense urban areas can be waved away as unfortunate necessities. Every civilian death requires justification, and "the other side is worse" is not a justification.
+
+## What This Perspective Misses or Underweights
+
+No single lens captures everything. The Enlightenment framework has significant blind spots.
+
+**Power realities.** The liberal framework assumes that law and norms can constrain power. In practice, Israel has one of the world's most capable militaries, nuclear weapons, and the backing of the world's sole superpower. Palestine has none of these things. International law has consistently ruled against the occupation and settlements, and it has made no material difference. The framework struggles with the possibility that its own institutions — the UN, the ICJ, international treaties — may be structurally incapable of enforcement against states with sufficient backing. Identifying violations is not the same as remedying them.
+
+**Historical and collective trauma.** The Enlightenment tradition focuses on individual rights and rational governance. It has limited tools for understanding how collective trauma — the Holocaust, the Nakba, centuries of antisemitism, decades of displacement — shapes political behavior in ways that defy rational-actor models. Israeli security anxiety is not a policy preference; it is an existential orientation forged by genocide. Palestinian rage is not a negotiating posture; it is the product of generations of dispossession. The framework acknowledges suffering in the abstract but struggles to weigh it as a political force.
+
+**Religious and civilizational dimensions.** The Enlightenment tradition is, at its core, secular. It treats religion as a private matter and expects political disputes to be resolved through secular negotiation. But for significant populations on all sides, this conflict is fundamentally religious — about sacred land, divine promise, and cosmic justice. The framework cannot engage these claims on their own terms and tends to dismiss them as irrational, which means it cannot fully explain the behavior of actors who are motivated by them.
+
+**The colonial context.** While the Enlightenment tradition produced the language of self-determination, it also produced the colonial projects that created the conditions for this conflict. The Balfour Declaration was an act of British imperial power. The mandate system was colonialism in administrative disguise. The framework's own history is entangled with the injustice it now tries to adjudicate, and this limits its credibility for populations who experienced Enlightenment values primarily as rhetoric that accompanied dispossession.
+
+## Key Tensions Within This Perspective
+
+The deepest challenge to the Enlightenment framework is not that it gets things wrong, but that its own principles conflict with each other when applied to this specific territory.
+
+**Self-determination vs. self-determination.** Jews and Palestinians both have legitimate claims to self-determination. But both claims are to substantially overlapping territory. The framework provides no formula for resolving this. Partition was one attempt, but partition imposed against the will of the majority population violated the very principle it claimed to serve. A single democratic state would satisfy the principle for both peoples only if both consented — and neither currently does.
+
+**Democracy vs. demography.** Israel defines itself as both Jewish and democratic. The 2018 Nation-State Law made this explicit: Israel is "the nation-state of the Jewish people." But democracy means majority rule, and if Israel annexed the occupied territories and granted everyone citizenship, Jews would become a minority or slim majority. The framework forces a choice: a state can be ethnically defined or it can be fully democratic, but maintaining both requires excluding millions of people under its control from political participation — which is what the current arrangement does.
+
+**Security vs. liberty.** Israel faces genuine security threats. The Enlightenment tradition recognizes that rights can be temporarily limited in emergencies. But the occupation is not temporary — it has lasted nearly sixty years. At what point does a "security measure" become a permanent political arrangement? The framework has no clear answer, which allows the security rationale to justify indefinite rights deprivation.
+
+**Universal principles vs. selective enforcement.** The liberal international order condemns the occupation, declares settlements illegal, and affirms Palestinian rights — while its most powerful member funds and arms the occupying power. The framework's credibility depends on consistent application, and the gap between principle and practice is vast. This is not just a failure of political will; it is a structural feature of an international system in which great power politics overrides legal norms. The Enlightenment lens can describe this gap, but it cannot close it.
+
+---
+
+The Western Enlightenment framework remains the most widely shared vocabulary for evaluating this conflict in international institutions and diplomacy. Its strength is its universalism — the insistence that the same rights belong to everyone, and the same laws apply to everyone. Its weakness is that universalism without enforcement is aspiration, not governance. And in the space between aspiration and reality, millions of people continue to live under conditions that the framework identifies as unjust but cannot remedy.

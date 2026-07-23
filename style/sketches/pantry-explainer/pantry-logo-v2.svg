@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Pantry mark v2 — tighter grid, accent on center cell, integrated wordmark -->
+
+  <!-- paper -->
+  <rect x="0" y="0" width="300" height="300" fill="#F5EFE6"/>
+
+  <!-- centered 3x3 grid: x in [70, 210], y in [60, 200], cell = 46.67 -->
+  <!-- frame -->
+  <rect x="70" y="60" width="140" height="140"
+        fill="none" stroke="#1F1B17" stroke-width="1.5"/>
+
+  <!-- accented center cell -->
+  <rect x="116.67" y="106.67" width="46.66" height="46.66"
+        fill="#F4DBC9" stroke="#B5562B" stroke-width="1.5"/>
+
+  <!-- vertical dividers -->
+  <line x1="116.67" y1="60" x2="116.67" y2="200" stroke="#1F1B17" stroke-width="1"/>
+  <line x1="163.33" y1="60" x2="163.33" y2="200" stroke="#1F1B17" stroke-width="1"/>
+
+  <!-- horizontal dividers -->
+  <line x1="70"  y1="106.67" x2="210" y2="106.67" stroke="#1F1B17" stroke-width="1"/>
+  <line x1="70"  y1="153.33" x2="210" y2="153.33" stroke="#1F1B17" stroke-width="1"/>
+
+  <!-- wordmark -->
+  <text x="150" y="240"
+        text-anchor="middle"
+        font-family="'Departure Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+        font-size="14"
+        letter-spacing="4.2"
+        fill="#1F1B17">PANTRY</text>
+
+  <!-- subline -->
+  <text x="150" y="260"
+        text-anchor="middle"
+        font-family="'Inter', ui-sans-serif, system-ui, sans-serif"
+        font-size="10"
+        letter-spacing="0.4"
+        fill="#697381">Domo · FDE monorepo</text>
+</svg>
