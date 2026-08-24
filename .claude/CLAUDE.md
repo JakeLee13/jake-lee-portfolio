@@ -12,7 +12,7 @@ A `components/blog/Foo.tsx` is alive only if at least one `content/blog/*.mdx` r
 
 ## Citing sources
 
-Blog posts cite primary sources via `<SourceNote tier="...">`. Tiers: `primary` (peer-reviewed paper, official doc), `analyst` (research firm note), `speaker` (named individual on record), `derived` (community post / forum / forecast). Working pattern: `content/blog/compute-trades.mdx`. Same vocabulary in `botec/notes/anchors.md`.
+Blog posts cite primary sources via `<SourceNote tier="...">`. Tiers: `primary` (peer-reviewed paper, official doc), `analyst` (research firm note), `speaker` (named individual on record), `derived` (community post / forum / forecast). Working pattern: `content/blog/compute-trades.mdx`.
 
 ## Fonts
 
