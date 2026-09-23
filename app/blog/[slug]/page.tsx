@@ -137,7 +137,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-gray max-w-none">
+        <div className="prose prose-jake max-w-none">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
@@ -149,11 +149,8 @@ export default async function BlogPost({ params }: PageProps) {
                   [
                     rehypePrettyCode,
                     {
-                      theme: {
-                        dark: "github-dark",
-                        light: "github-light",
-                      },
-                      keepBackground: true,
+                      theme: "github-light",
+                      keepBackground: false,
                     },
                   ],
                 ],

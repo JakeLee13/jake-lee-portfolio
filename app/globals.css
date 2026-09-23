@@ -91,9 +91,12 @@
   }
 }
 
-/* rehype-pretty-code styles */
+/* rehype-pretty-code styles. keepBackground: false + a single theme means
+   Shiki emits inline `color` per-span and no background — the block
+   surface comes from --color-surface-sunken here instead. */
 [data-rehype-pretty-code-figure] pre {
   @apply overflow-x-auto rounded-lg border border-gray-200 py-4 text-sm leading-relaxed;
+  background-color: var(--color-surface-sunken);
 }
 
 [data-rehype-pretty-code-figure] code {
@@ -108,19 +111,4 @@
 /* Inline code (not inside pre blocks) */
 :not(pre) > code {
   @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono;
-}
-
-/* Override prose inline code backtick styling */
-.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::before,
-.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::after {
-  content: "" !important;
-}
-
-/* Light-only syntax highlighting */
-[data-rehype-pretty-code-figure] span {
-  color: var(--shiki-light);
-}
-
-[data-rehype-pretty-code-figure] pre {
-  background-color: var(--shiki-light-bg, #fff);
 }

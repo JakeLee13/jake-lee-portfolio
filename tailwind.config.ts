@@ -111,6 +111,99 @@ export default {
       boxShadow: {
         xs: "0 1px 2px rgb(0 0 0 / 0.04)",
       },
+      typography: () => ({
+        jake: {
+          css: {
+            "--tw-prose-body": "var(--color-gray-900)",
+            "--tw-prose-headings": "var(--color-gray-900)",
+            "--tw-prose-lead": "var(--color-gray-600)",
+            "--tw-prose-links": "var(--color-accent)",
+            "--tw-prose-bold": "var(--color-gray-900)",
+            "--tw-prose-counters": "var(--color-gray-500)",
+            "--tw-prose-bullets": "var(--color-gray-300)",
+            "--tw-prose-hr": "var(--color-gray-200)",
+            "--tw-prose-quotes": "var(--color-gray-700)",
+            "--tw-prose-quote-borders": "var(--color-gray-200)",
+            "--tw-prose-captions": "var(--color-gray-500)",
+            "--tw-prose-code": "var(--color-gray-900)",
+            "--tw-prose-th-borders": "var(--color-gray-300)",
+            "--tw-prose-td-borders": "var(--color-gray-200)",
+
+            maxWidth: "none",
+            fontSize: "var(--text-base)",
+            lineHeight: "var(--text-base--line-height)",
+            letterSpacing: "var(--text-base--letter-spacing)",
+
+            h2: {
+              fontSize: "var(--text-h2)",
+              lineHeight: "var(--text-h2--line-height)",
+              letterSpacing: "var(--text-h2--letter-spacing)",
+              fontWeight: "600",
+              marginTop: "2.75em",
+              marginBottom: "0.75em",
+            },
+            h3: {
+              fontSize: "var(--text-h3)",
+              lineHeight: "var(--text-h3--line-height)",
+              letterSpacing: "var(--text-h3--letter-spacing)",
+              fontWeight: "600",
+              marginTop: "2em",
+              marginBottom: "0.5em",
+            },
+
+            a: {
+              textDecoration: "none",
+              fontWeight: "400",
+              borderBottom: "1px solid var(--color-gray-300)",
+              transition: "color 120ms, border-color 120ms",
+            },
+            "a:hover": {
+              color: "var(--color-accent-hover)",
+              borderBottomColor: "var(--color-accent)",
+            },
+
+            hr: {
+              borderTopStyle: "dashed",
+              borderTopColor: "var(--color-gray-300)",
+              marginTop: "3.5em",
+              marginBottom: "3.5em",
+            },
+
+            blockquote: {
+              fontStyle: "normal",
+              fontWeight: "400",
+              borderLeftWidth: "1px",
+              paddingLeft: "1.25em",
+            },
+
+            "code::before": { content: "none" },
+            "code::after": { content: "none" },
+            code: {
+              fontWeight: "400",
+              fontSize: "13px",
+              backgroundColor: "var(--color-gray-100)",
+              padding: "0.15em 0.4em",
+              borderRadius: "var(--radius-sm)",
+            },
+
+            pre: {
+              backgroundColor: "var(--color-surface-sunken)",
+              border: "1px solid var(--color-gray-200)",
+              borderRadius: "var(--radius-lg)",
+              fontSize: "13px",
+              lineHeight: "22px",
+            },
+
+            "thead th": {
+              fontWeight: "500",
+              fontSize: "13px",
+            },
+            table: {
+              fontSize: "14px",
+            },
+          },
+        },
+      }),
     },
   },
   plugins: [typography],
