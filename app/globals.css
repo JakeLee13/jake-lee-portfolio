@@ -93,7 +93,7 @@
 
 /* rehype-pretty-code styles */
 [data-rehype-pretty-code-figure] pre {
-  @apply overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 py-4 text-sm leading-relaxed;
+  @apply overflow-x-auto rounded-lg border border-gray-200 py-4 text-sm leading-relaxed;
 }
 
 [data-rehype-pretty-code-figure] code {
@@ -107,7 +107,7 @@
 
 /* Inline code (not inside pre blocks) */
 :not(pre) > code {
-  @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono dark:bg-gray-800;
+  @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono;
 }
 
 /* Override prose inline code backtick styling */
@@ -116,22 +116,11 @@
   content: "" !important;
 }
 
-/* Dual-theme syntax highlighting: apply light colors by default */
+/* Light-only syntax highlighting */
 [data-rehype-pretty-code-figure] span {
   color: var(--shiki-light);
 }
 
 [data-rehype-pretty-code-figure] pre {
   background-color: var(--shiki-light-bg, #fff);
-}
-
-/* Switch to dark colors in dark mode */
-@media (prefers-color-scheme: dark) {
-  [data-rehype-pretty-code-figure] span {
-    color: var(--shiki-dark);
-  }
-
-  [data-rehype-pretty-code-figure] pre {
-    background-color: var(--shiki-dark-bg, #24292e);
-  }
 }

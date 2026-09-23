@@ -102,21 +102,21 @@ export default async function BlogPost({ params }: PageProps) {
     <div className="max-w-2xl min-[1220px]:max-w-[60rem] min-[1220px]:pr-[18rem] mx-auto px-6 py-12">
       <Link
         href="/blog"
-        className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white underline text-sm mb-8 inline-block"
+        className="text-gray-600 hover:text-black underline text-sm mb-8 inline-block"
       >
         &larr; Blog
       </Link>
 
       <article>
         <header className="mb-10">
-          <p className="text-sm text-gray-500 dark:text-gray-500 mb-2">
+          <p className="text-sm text-gray-500 mb-2">
             {new Date(post.date).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
           </p>
-          <h1 className="text-3xl font-bold text-black dark:text-white leading-tight">
+          <h1 className="text-3xl font-bold text-black leading-tight">
             {post.title}
           </h1>
         </header>
@@ -129,7 +129,7 @@ export default async function BlogPost({ params }: PageProps) {
                 <a
                   key={h.slug}
                   href={`#${h.slug}`}
-                  className="block font-mono text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors leading-relaxed"
+                  className="block font-mono text-[11px] text-gray-400 hover:text-gray-600 transition-colors leading-relaxed"
                 >
                   {h.text}
                 </a>
@@ -137,7 +137,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-gray dark:prose-invert max-w-none">
+        <div className="prose prose-gray max-w-none">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
