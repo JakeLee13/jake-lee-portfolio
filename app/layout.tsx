@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,10 +29,7 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body className="font-sans">
-        <div className="min-h-dvh">
-          <SiteHeader />
-          <main>{children}</main>
-        </div>
+        <div className="min-h-dvh">{children}</div>
       </body>
     </html>
   );

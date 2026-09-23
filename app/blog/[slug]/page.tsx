@@ -98,7 +98,7 @@ export default async function BlogPost({ params }: PageProps) {
   if (!post) notFound();
 
   return (
-    <div className="max-w-prose min-[1220px]:max-w-wide min-[1220px]:pr-[18rem] mx-auto px-6 pt-24 pb-32">
+    <div className="max-w-prose min-[1220px]:max-w-wide min-[1220px]:px-[18rem] mx-auto px-6 pt-24 pb-32">
       <article>
         <header className="mb-16">
           <p className="text-eyebrow font-mono uppercase text-gray-500 mb-3">

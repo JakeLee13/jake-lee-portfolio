@@ -64,7 +64,12 @@
     /* Content widths */
     --width-prose: 42rem;
     --width-content: 48rem;
-    --width-wide: 60rem;
+    /* Post-page stage width at >=1220px: prose (42rem) + a symmetric 18rem
+       gutter on each side. The right gutter is load-bearing (SideNote.tsx's
+       -mr-[18rem] float pulls into it); the left is a matching blank margin
+       so the reading column ends up visually centered instead of shifted
+       left by the reserved rail space. 42 + 18 + 18 = 78rem. */
+    --width-wide: 78rem;
   }
 
   html {
