@@ -2,9 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  :root {
+    /* Neutral ramp — the only ramp. Product-minimal register (Lightfield/Geist/shadcn).
+       Names match Tailwind v4 @theme conventions so a later upgrade is a rename, not a rewrite. */
+    --color-gray-50: #fafafa;
+    --color-gray-100: #f2f2f2;
+    --color-gray-200: #eaeaea;
+    --color-gray-300: #dcdcdc;
+    --color-gray-400: #a1a1a1;
+    --color-gray-500: #8f8f8f;
+    --color-gray-600: #666666;
+    --color-gray-700: #4d4d4d;
+    --color-gray-800: #333333;
+    --color-gray-900: #171717;
+    --color-gray-950: #0a0a0a;
+
+    /* Surfaces */
+    --color-surface-page: var(--color-gray-50);
+    --color-surface-raised: #ffffff;
+    --color-surface-sunken: var(--color-gray-100);
+
+    /* Accent — one slot */
+    --color-accent: #0060df;
+    --color-accent-hover: #004cb3;
+    --color-accent-subtle: #ebf3ff;
+
+    /* Radii */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    /* Type scale — size / line-height / letter-spacing per role */
+    --text-xs: 12px;
+    --text-xs--line-height: 18px;
+    --text-sm: 13px;
+    --text-sm--line-height: 20px;
+    --text-sm--letter-spacing: -0.005em;
+    --text-base: 15px;
+    --text-base--line-height: 26px;
+    --text-base--letter-spacing: -0.011em;
+    --text-lg: 17px;
+    --text-lg--line-height: 28px;
+    --text-lg--letter-spacing: -0.014em;
+    --text-h3: 18px;
+    --text-h3--line-height: 26px;
+    --text-h3--letter-spacing: -0.016em;
+    --text-h2: 22px;
+    --text-h2--line-height: 30px;
+    --text-h2--letter-spacing: -0.019em;
+    --text-h1: 30px;
+    --text-h1--line-height: 36px;
+    --text-h1--letter-spacing: -0.025em;
+    --text-h1-post: 34px;
+    --text-h1-post--line-height: 40px;
+    --text-h1-post--letter-spacing: -0.028em;
+    --text-eyebrow: 11px;
+    --text-eyebrow--line-height: 16px;
+    --text-eyebrow--letter-spacing: 0.08em;
+
+    /* Content widths */
+    --width-prose: 42rem;
+    --width-content: 48rem;
+    --width-wide: 60rem;
+  }
+
+  html {
+    color-scheme: only light;
+  }
+
+  body {
+    background: var(--color-surface-page);
+    color: var(--color-gray-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent-subtle);
+    color: var(--color-gray-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gray-950);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 /* rehype-pretty-code styles */
