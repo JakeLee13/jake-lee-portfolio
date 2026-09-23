@@ -10,6 +10,18 @@ This essay synthesizes the four-agent research dump in `sources/compute-trades/r
 
 ---
 
+## Update — September 2026 (read this before citing the Part 4 Tesla case study)
+
+This essay's architecture claims (System-1/System-2 split, onboard edge inference, LPDDR-not-HBM) have held up well — Figure's Helix 02 and Google DeepMind's Gemini Robotics 2 are exactly the kind of production dual-system shipping this essay predicted. **But three specific facts in Part 4's Tesla Optimus case study are now stale, per live research in `sources/compute-trades/humanoid-actuator-stack.md`:**
+
+1. **Tesla AI5 taped out April 15, 2026 as stated, but volume production has slipped to mid-to-late 2027.** Optimus V3 units shipping through 2026 run on AI4-derived hardware, not AI5.
+2. **"Digital Optimus" (Grok in the System-2 role, targeted September 2026) has NOT shipped as of this writing.** Reporting describes leadership departures, a paused 600-contractor data-labeling operation, and Musk's own admission the project "wasn't built right the first time." This is the one piece of the original embodied-AI thesis that has concretely missed its stated timeline — treat "Tesla ships Digital Optimus in Sept 2026" as unconfirmed, not fact.
+3. **The Goldman 50K–100K 2026 unit estimate resolves at the industry level (~60,000 units projected) but not the way this essay's Tesla-centric framing implied.** Actual 2026 volume is **~97% Chinese-vendor-driven** (AgiBot now #1 globally, having overtaken Unitree). Tesla itself had only ~1,000–1,200 total Optimus units in existence company-wide as of mid-2026, with zero external sales.
+
+The full correction, plus the parallel rare-earth-magnet materials thesis this update feeds into, is synthesized in `perspectives/compute-trades/humanoid-materials-thesis.md`. Don't re-derive the production-volume or LLM-interface-convergence numbers here — that document and its source have the current state.
+
+---
+
 ## The two sentences that load the whole question
 
 **Sentence 1 (the original thesis, abbreviated):** AI inference compounds ~1,000× per task in 24 months through five stacked multipliers (reasoning tokens, tool loops, multi-agent fan-out, MCP context, long-horizon runtime), absorbed by NVIDIA datacenter GPUs running on HBM3E/HBM4 from SK Hynix/Micron/Samsung, fabbed at TSMC on EUV-patterned wafers from ASML.
