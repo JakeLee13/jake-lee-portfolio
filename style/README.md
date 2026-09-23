@@ -1,5 +1,23 @@
 # Style — Jake Lee Design System
 
+> **⚠️ Superseded, 2026-09-22 — read this before implementing anything below.**
+>
+> The *calm-technical editorial* direction specified in `principles.md` and `tokens.md` — terracotta accent, Inter Variable, Source Serif italic, warm print register — **was never implemented and has been superseded.** The site now targets a **product-minimal** register (Lightfield, Supermemory, Vercel Geist, shadcn): off-white ground with white surfaces, a single cool-neutral ramp, near-black semibold headings, hairline borders, mono eyebrow labels, near-zero shadows, and **declared light-only** (no dark mode).
+>
+> **Where the live system lives:** the implemented tokens are in `app/globals.css` (`@layer base`) and `tailwind.config.ts`. The portable version is the `product-minimal-ui` skill in `~/.claude/skills/`.
+>
+> **What in here is still valid:**
+> - `research/` — primary-source field notes on Shu Ding, Dan Hollick, monospace fonts, and the lineage. Still good reference; the observations outlive the token choices made from them.
+> - `diagrams.md` — the blog-figure visual language. Still governs `components/blog/*`.
+>
+> **What is historical only:**
+> - `principles.md` — kept for the reasoning, not the conclusions. Principles 2 (hairlines not cards), 3 (one ramp + one accent), 8 (density without crowding) and 10 (light by default) carried over to the new system; the rest did not.
+> - `tokens.md` — every value here is dead. Do not implement it.
+>
+> Everything below this block predates the pivot.
+
+---
+
 A custom calm-technical design system, distilled from the work of [Shu Ding](https://shud.in) and [Dan Hollick](https://alcohollick.com), situated in the broader lineage of Bartosz Ciechanowski, Rauno Freiberg, Linear, Vercel/Geist, Robin Sloan, and Tufte.
 
 Built to flex across **portfolio site**, **blog post diagrams**, **work-app UI** (Domo), and **personal materials**.
