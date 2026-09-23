@@ -4,7 +4,7 @@ This file is for agent behavior rules in the Next.js portion of the repo (`app/`
 
 ## Server vs client components
 
-Server Components by default. `"use client"` ONLY when the component uses browser APIs, hooks, or event handlers. Server today: `app/page.tsx`, `app/layout.tsx`, `app/blog/[slug]/page.tsx`, `app/blog/page.tsx`. Client today: `components/GraphBlob.tsx` (Three.js), `components/blog/ComputeIndexTracker.tsx` (SWR). Don't add new client components casually — check whether the work can be done on the server first.
+Server Components by default. `"use client"` ONLY when the component uses browser APIs, hooks, or event handlers. Server today: `app/page.tsx`, `app/layout.tsx`, `app/blog/[slug]/page.tsx`, `app/blog/page.tsx`. Client today: `components/blog/ComputeIndexTracker.tsx` (SWR). Don't add new client components casually — check whether the work can be done on the server first.
 
 ## Blog component lifecycle
 
@@ -25,7 +25,7 @@ Pattern at `components/blog/ComputeIndexTracker.tsx:131-151` — if `FINNHUB_API
 ## React anti-patterns to avoid
 
 Narrowed from the Vercel react-best-practices skill to what has actually bitten this repo:
-- **`rerender-use-ref-transient-values`** — values that update every frame (RAF callbacks, animation tickers) belong in refs, not state. Update DOM imperatively. See the working pattern at `components/GraphBlob.tsx` (`similarityRef`).
+- **`rerender-use-ref-transient-values`** — values that update every frame (RAF callbacks, animation tickers) belong in refs, not state. Update DOM imperatively.
 - **`rerender-derived-state-no-effect`** — derive state during render, not in `useEffect`.
 - **`rerender-no-inline-components`** — don't define components inside other components.
 - **`bundle-analyzable-paths`** — keep imports statically analyzable. Don't dynamically construct module paths.

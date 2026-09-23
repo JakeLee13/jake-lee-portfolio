@@ -5,7 +5,7 @@ export default function Blog() {
   const posts = getAllPosts();
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-12">
+    <div className="max-w-3xl mx-auto px-6 pt-20 md:pt-28 pb-12">
       <Link
         href="/"
         className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white underline text-sm mb-8 inline-block"
@@ -14,7 +14,7 @@ export default function Blog() {
       </Link>
 
       <h1 className="text-3xl font-bold mb-8 text-black dark:text-white">
-        Blog
+        Blog/Side Projects
       </h1>
 
       {posts.length === 0 ? (
