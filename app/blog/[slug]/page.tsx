@@ -35,8 +35,9 @@ import { ActionRoutingFlow } from "@/components/blog/revradar/ActionRoutingFlow"
 import { RagPipeline } from "@/components/blog/revradar/RagPipeline";
 import { TimelineLanes } from "@/components/blog/revradar/TimelineLanes";
 import { ScoringBreakdown } from "@/components/blog/revradar/ScoringBreakdown";
-import { Results, Flood, SunCheck, Recommendations } from "@/components/blog/search/Results";
+import { Results, Flood, Recommendations } from "@/components/blog/search/Results";
 import { LivingMap } from "@/components/blog/search/LivingMap";
+import { Needs } from "@/components/blog/search/Needs";
 import { Cosine } from "@/components/blog/search/Cosine";
 import { Doors } from "@/components/blog/search/Doors";
 import { Embed } from "@/components/blog/search/Embed";
@@ -81,9 +82,9 @@ const mdxComponents = {
   ScoringBreakdown,
   Results,
   Flood,
-  SunCheck,
   Recommendations,
   LivingMap,
+  Needs,
   Cosine,
   Doors,
   Embed,

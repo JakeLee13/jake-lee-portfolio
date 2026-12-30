@@ -145,11 +145,18 @@ A product near the top of both lists beats one that tops a single list.
 
 The Sedona jumps from 14th to 7th, although keywords alone had it 11th. Being decent in both lists beats being good in one. There is a price: the *fitted* hoodie is now first. Fusion weighs both lists equally, so a noisy keyword list costs you something.
 
-Fusion also can't find what neither list ranked. Ask for sun protection, and check which results actually list UPF:
+### Why keep keywords if they don't always help?
 
-<SunCheck />
+Because they don't. On the test set further down, meaning plus keywords scores about the same as meaning alone, and on some requests it is worse. That's fine. You don't add keywords to raise the average. You add them for the requests where **one exact word is the requirement**, and meaning can't see it:
 
-Three styles in the catalog say UPF. Keywords, meaning and the two combined each find two. If UPF is a requirement, no amount of ranking will guarantee it. That takes a filter.
+<Needs />
+
+- **Thumbholes** is a single small detail in a long description. It gets averaged away, and meaning returns five things without them.
+- **High rise** and **low rise** read as almost the same sentence, so their vectors sit close together. Meaning returns both.
+- **Cropped** is the word this whole request turns on.
+- **A chilly morning** is the reverse. The listings never say it, so keywords find nothing and meaning carries it.
+
+Keeping both is insurance. It is rarely the best list and rarely useless: across the sixteen test requests it never scored zero, while keywords alone did four times. You can't know in advance which kind of request is coming.
 
 ## Look at the photos
 
@@ -181,11 +188,11 @@ So far we've judged every change by one request. That is how you fool yourself. 
 
 Switch between the last two tabs. It shows three things one request couldn't:
 
-- **Keywords and meaning fail in opposite places.** In the listings' words, keywords pass 30 of 40 and meaning 23. Say it your own way and meaning passes 19, keywords 11.
-- **Fusion isn't free.** On reworded requests, adding keywords drags meaning down from 19 to 14. A bad list still gets a vote.
-- **All three together is best overall,** 49 of 80 against 16 for counting words.
+- **Keywords and meaning fail in opposite places.** In the listings' words, keywords pass 31 of 40 and meaning 24. Say it your own way and meaning passes 19, keywords 11.
+- **Fusion isn't free.** On reworded requests, adding keywords drags meaning down from 19 to 14. A bad list still gets a vote. That is the price of the insurance above.
+- **All three together is best overall,** 50 of 80 against 17 for counting words.
 
-Sixteen requests is a small set, so treat a gap of two or three as noise. The pass rules also look for words in the listing, which tilts the table toward keyword search.
+Sixteen requests is a small set, so treat a gap of two or three as noise. The pass rules also look for words in the listing, which tilts the table toward keyword search. And one rule had a bug I fixed after the first run: pants named “Wideleg” weren't counted as pants.
 
 ## Some requests are rules
 
@@ -250,7 +257,7 @@ Code editors do the same over your codebase, so a question like "where is the to
 1. **Meaning** got from a hip pack to sweatshirts.
 2. **One slot per style** made the list usable.
 3. **Better text** added facts and some noise.
-4. **Keywords** lifted the cropped hoodie from 14th to 7th.
+4. **Keywords** lifted the cropped hoodie from 14th to 7th, and cover the exact words meaning can't see.
 5. **Photos** saw the crop and took it to 2nd.
 6. **A test set** showed where each one fails, which one request never would.
 7. **Filters** enforce what the shopper won't bend on.
