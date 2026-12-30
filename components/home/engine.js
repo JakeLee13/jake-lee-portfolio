@@ -415,7 +415,7 @@ function step(dt){
      let bx=BX[i],by=BY[i];
      if(sw<1){const bump=Math.sin(sq*Math.PI)*U*.07*S[i],an=R[(i*9)%N]*TAU;bx=mix(OX[i],bx,sq)+Math.cos(an)*bump;by=mix(OY[i],by,sq)+Math.sin(an)*bump}
      fx(i,p,tx,ty,bx,by);tx=OUT[0];ty=OUT[1];
-     al=mix(al,.95,c1(p*2))*(1-.995*lineO[LI[i]]);tone=Math.max(p>.5?0:Math.min(tone,1),Math.pow(Math.max(0,Math.sin(p*Math.PI)),.5),flash);stiff=1+2*p;
+     al=mix(al,.95,c1(p*2))*(1-lineO[LI[i]]);tone=Math.max(p>.5?0:Math.min(tone,1),Math.pow(Math.max(0,Math.sin(p*Math.PI)),.5),flash);stiff=1+2*p;
     }
    }else{al*=1-c1(g*1.5);tone=Math.max(tone,flash)}
   }
