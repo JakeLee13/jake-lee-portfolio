@@ -2,9 +2,11 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { leave } from "@/components/grain/handoff";
 
-// Carries the home page's grain into the blog: on click we keep the pixels on screen,
-// then on the next page they break up, drift and settle into its title.
+// Carries grain between pages. Into the blog: on click we keep the pixels on screen, then on the
+// next page they break up, drift and settle into its titles. Back home: the titles you were
+// reading are handed to the home engine, which starts its grain from them.
 const BLUE = "#0071f6";
 const PAPER = "#fdfdfc";
 const DURATION = 1200;
@@ -69,6 +71,12 @@ function thin(points: number[], max: number) {
   return out;
 }
 
+const onScreen = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  });
+
 export default function GrainVeil() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const snapshot = useRef<Snapshot | null>(null);
@@ -80,19 +88,28 @@ export default function GrainVeil() {
 
     // runs before anything else reacts, while the old page is still fully on screen
     const capture = (e: MouseEvent) => {
-      const link = (e.target as Element).closest?.("a[href^='/blog']");
+      const link = (e.target as Element).closest?.("a[href^='/blog'], a[href='/']");
       if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const ctx = scratch();
-      // the words on screen, then whatever loose grain is around them
-      const words = [...document.querySelectorAll(".grain .hw, .grain .ln")].filter(
+      if (link.getAttribute("href") === "/") {
+        leave(thin(textPoints(ctx, onScreen("[data-grain-title]"), 2), budget()));
+        return;
+      }
+      // the home page's list and whatever was clicked (the corner words stay where they are),
+      // then the loose grain around them
+      const words = [...document.querySelectorAll(".grain .ln")].filter(
         (el) => Number(getComputedStyle(el).opacity) > 0.3
       );
       const points = textPoints(ctx, words.includes(link) ? words : [...words, link], 2);
-      const grain = document.querySelector<HTMLCanvasElement>(".grain canvas");
-      if (grain) {
+      const layers = document.querySelectorAll<HTMLCanvasElement>(".grain canvas");
+      if (layers.length) {
         ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-        ctx.drawImage(grain, 0, 0, ctx.canvas.width, ctx.canvas.height);
+        layers.forEach((layer) => {
+          ctx.globalAlpha = Number(layer.style.opacity || 1);
+          ctx.drawImage(layer, 0, 0, ctx.canvas.width, ctx.canvas.height);
+        });
+        ctx.globalAlpha = 1;
         points.push(...inked(ctx, 3));
       }
       snapshot.current = { points: thin(points, budget()), at: performance.now() };
@@ -132,7 +149,7 @@ export default function GrainVeil() {
 
     const from = snap.points;
     const n = from.length / 2;
-    let title: HTMLElement | null = null;
+    let titles: HTMLElement[] = [];
     let to = new Float32Array(0);
     let frame = 0;
     let began = 0;
@@ -168,13 +185,13 @@ export default function GrainVeil() {
     const finish = () => {
       cancelAnimationFrame(frame);
       el.style.display = "none";
-      if (title) title.style.opacity = "";
+      titles.forEach((t) => (t.style.opacity = ""));
     };
 
     const tick = (now: number) => {
       began ||= now;
       const p = (now - began) / DURATION;
-      if (title) title.style.opacity = String(clamp((p - 0.86) / 0.14));
+      titles.forEach((t) => (t.style.opacity = String(clamp((p - 0.86) / 0.14))));
       draw(p);
       if (p < 1) frame = requestAnimationFrame(tick);
       else finish();
@@ -183,11 +200,10 @@ export default function GrainVeil() {
     draw(0);
     // give the new page one frame to lay out, then find where the grain should land
     frame = requestAnimationFrame(() => {
-      title = document.querySelector<HTMLElement>("main h1, article h1, h1");
-      if (title) {
-        const points = textPoints(scratch(), [title], 2);
-        to = thin(points, Math.ceil(n / 2));
-        title.style.opacity = "0";
+      titles = onScreen("[data-grain-title]");
+      if (titles.length) {
+        to = thin(textPoints(scratch(), titles, 2), Math.ceil(n / 2));
+        titles.forEach((t) => (t.style.opacity = "0"));
       }
       frame = requestAnimationFrame(tick);
     });

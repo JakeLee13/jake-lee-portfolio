@@ -4,4 +4,4 @@ export interface PanelLine {
   h?: string;
 }
 export type Panels = Record<"jake" | "blog" | "work", PanelLine[]>;
-export function startGrain(root: HTMLElement, panels: Panels): () => void;
+export function startGrain(root: HTMLElement, panels: Panels, from?: Float32Array): () => void;

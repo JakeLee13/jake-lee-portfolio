@@ -33,7 +33,7 @@ export default function Home() {
       title("Semantic search"),
       small("search by meaning, built from scratch"),
       title("This page"),
-      small("five visuals, one set of grains"),
+      small("one mountain, seven ways of writing it down"),
     ],
   };
 

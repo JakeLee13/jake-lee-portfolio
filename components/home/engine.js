@@ -1,7 +1,7 @@
 // @ts-nocheck
-// The home page: one set of grains that moves between five visuals and turns into
+// The home page: one set of grains that tells one mountain seven ways and turns into
 // the content of whichever corner word you reach for. Returns a function that stops it.
-export function startGrain(root, PANELS) {
+export function startGrain(root, PANELS, came) {
 const Q=new URLSearchParams(location.search);
 const cv=root.querySelector('canvas'),gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
 if(!gl){root.classList.add('nogl');return()=>{}}
@@ -9,27 +9,104 @@ const ac=new AbortController(),on=(t,type,fn)=>t.addEventListener(type,fn,{signa
 let dead=false,raf=0;
 const TAU=Math.PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(TAU*rnd());
 
-const N=Math.min(innerWidth,innerHeight)<500?45000:120000;
+const N=Math.min(innerWidth,innerHeight)<500?60000:170000;
 // each grain: position, velocity, heat (how disturbed), two fixed random numbers
 const X=new Float32Array(N),Y=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),H=new Float32Array(N),R=new Float32Array(N),S=new Float32Array(N);
-const buf=new Float32Array(N*4);
+const buf=new Float32Array(N*5);
 for(let i=0;i<N;i++){R[i]=rnd();S[i]=rnd()}
+// a second layer for the typeset digits; it sits above the grain and never takes the mouse
+const nc=document.createElement('canvas');nc.setAttribute('aria-hidden','true');nc.style.cssText='pointer-events:none;opacity:0';cv.after(nc);
+const MONO=getComputedStyle(root).getPropertyValue('--font-geist-mono')||'ui-monospace,monospace';
 
-/* ---------- the picture every state borrows from: three jagged ridges ---------- */
-function makeRidge(peaks,rough){
- const n=1025,r=new Float32Array(n);
- for(let i=0;i<n;i++){const u=i/(n-1);let k=1;while(k<peaks.length-1&&peaks[k][0]<u)k++;const[a,va]=peaks[k-1],[b,vb]=peaks[k];r[i]=va+(vb-va)*(u-a)/(b-a)}
- for(let step=64,amp=rough;step>=2;step/=2,amp*=.56){const d=[];for(let i=0;i<=n-1;i+=step)d.push((rnd()-.5)*amp);
+/* ---------- one mountain: the ground around Mount Superior, in feet (USGS 3DEP, public domain) ---------- */
+let W,Hh,U,D; // canvas size, short side, pixel ratio
+const flow=(x,y)=>Math.sin(x*3.1+Math.sin(y*2.3))*1.7+Math.cos(y*3.7-x*1.3)*1.3;
+const lerp=(a,b,p)=>a+(b-a)*p,fr=x=>x-Math.floor(x);
+const DW=390,DH=244,FTX=17060,FTY=10663,SUM=[.499,.392],SUMH=11031,TRACK=700; // TRACK grains follow one spot, the summit, through every stage
+let H0,H1,H2,H3,LO,HI;
+function blur(a,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+ for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){let s=0;for(let k=-r;k<=r;k++)s+=a[y*DW+clamp(x+k,0,DW-1)];t[y*DW+x]=s/(2*r+1)}
+ for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){let s=0;for(let k=-r;k<=r;k++)s+=t[clamp(y+k,0,DH-1)*DW+x];o[y*DW+x]=s/(2*r+1)}return o}
+function elev(a,u,v){const x=clamp(u,0,1)*(DW-1),y=clamp(v,0,1)*(DH-1),i=Math.min(x|0,DW-2),j=Math.min(y|0,DH-2),fx=x-i,fy=y-j,k=j*DW+i;
+ return (a[k]*(1-fx)+a[k+1]*fx)*(1-fy)+(a[k+DW]*(1-fx)+a[k+DW+1]*fx)*fy}
+function grad(a,u,v){const e=.004;return[(elev(a,u+e,v)-elev(a,u-e,v))/(2*e*FTX),(elev(a,u,v+e)-elev(a,u,v-e))/(2*e*FTY)]}
+const hz=h=>(h-9200)/FTY*2.2;
+/* wind: a swirling field over the whole screen. Arrows, plot and embedding all sample it */
+const FX=.52,FY=.8; // the field's units on screen
+function airAt(sx,sy){const a=flow(sx/(W*FX),sy/(Hh*FY)),x=Math.cos(a)*W*FX,y=Math.sin(a)*Hh*FY,m=Math.hypot(x,y)||1;return[x/m,y/m]}
+function wind(u,v){ // the same air over one spot of the map, stronger the higher it is
+ const s=Math.max(W/1.6,Hh),[x,y]=airAt((u-.5)*1.6*s,(v-.5)*s),speed=.35+.65*clamp((elev(H2,u,v)-7600)/3400,0,1);return[x*speed,y*speed];
+}
+
+const ROWS=58,PU=new Float32Array(N),PV=new Float32Array(N),LV=new Float32Array(N),LA=new Float32Array(N),CU=new Float32Array(N),CV=new Float32Array(N),CA=new Float32Array(N);
+const WL_=1400,WK=90,PATHS=new Float32Array(WL_*WK*2);
+// what each spot is, as a list: its wind (two numbers) and the height of its ground
+const DIM=3,FG=new Float32Array(N*DIM),MEAN=[],SD=[];let PC=[],SPAN=[1,1,1];
+function jacobi(A,n){ // eigenvectors of a small symmetric matrix, largest first
+ const V=[];for(let i=0;i<n;i++){V.push(new Float64Array(n));V[i][i]=1}
+ for(let sweep=0;sweep<10;sweep++)for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){
+  const apq=A[p][q];if(Math.abs(apq)<1e-9)continue;const th=(A[q][q]-A[p][p])/(2*apq),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+  for(let k=0;k<n;k++){const a=A[k][p],b=A[k][q];A[k][p]=c*a-s*b;A[k][q]=s*a+c*b}
+  for(let k=0;k<n;k++){const a=A[p][k],b=A[q][k];A[p][k]=c*a-s*b;A[q][k]=s*a+c*b}
+  for(let k=0;k<n;k++){const a=V[k][p],b=V[k][q];V[k][p]=c*a-s*b;V[k][q]=s*a+c*b}}
+ return[...Array(n).keys()].sort((a,b)=>A[b][b]-A[a][a]).map(j=>({value:A[j][j],vector:V.map(r=>r[j])}));
+}
+const features=(u,v)=>{const s=Math.max(W/1.6,Hh),[x,y]=airAt((u-.5)*1.6*s,(v-.5)*s),h=elev(H3,u,v),speed=.35+.65*clamp((h-7600)/3400,0,1);return[x*speed,y*speed,h]};
+
+function prepare(){
+ H1=blur(H0,1);H2=blur(H0,5);H3=blur(blur(H0,14),14);LO=1e9;HI=-1e9;for(const h of H0){if(h<LO)LO=h;if(h>HI)HI=h}
+ const L=[-.62,-.55,.56];
+ for(let i=0;i<N;i++){
+  let u=rnd(),v=rnd();if(i<TRACK){u=SUM[0];v=SUM[1]}
+  PU[i]=u;PV[i]=v;const h=elev(H0,u,v);
+  const rv=clamp(SUM[1]+Math.round((v-SUM[1])*ROWS)/ROWS,0,1),[rx,ry]=grad(H1,u,rv),rl=Math.hypot(rx*1.6,ry*1.6,1),lit=(-rx*1.6*L[0]-ry*1.6*L[1]+L[2])/rl;
+  LV[i]=rv;LA[i]=clamp(.3+Math.pow(clamp(1.05-lit,0,1),1.3)*.75,.25,.92);
+  // the map: slide each grain onto the nearest 200 ft contour
+  const lv=Math.round(h/200)*200;let cu=u,cv=v;
+  for(let k=0;k<5;k++){const[a,b]=grad(H1,cu,cv),g2=a*a+b*b+1e-6,d=clamp((elev(H1,cu,cv)-lv)/g2,-60,60);cu-=d*a/FTX;cv-=d*b/FTY}
+  const near=Math.abs(elev(H1,cu,cv)-lv)<16&&Math.hypot(cu-u,cv-v)<.05;
+  CU[i]=near?cu:u;CV[i]=near?cv:v;CA[i]=near?(lv%1000===0?.85:.36):0;
+  const f=features(u,rv);for(let k=0;k<DIM;k++)FG[i*DIM+k]=f[k];
+ }
+ // one scale for every column, then the directions the points spread along most
+ for(let k=0;k<DIM;k++){let m=0,s=0,n=0;for(let i=TRACK;i<N;i+=7){m+=FG[i*DIM+k];n++}m/=n;for(let i=TRACK;i<N;i+=7)s+=(FG[i*DIM+k]-m)**2;s=Math.sqrt(s/n)||1;MEAN[k]=m;SD[k]=s;for(let i=0;i<N;i++)FG[i*DIM+k]=(FG[i*DIM+k]-m)/s}
+ const C=[...Array(DIM)].map(()=>new Array(DIM).fill(0));let n=0;
+ for(let i=TRACK;i<N;i+=11){n++;for(let a=0;a<DIM;a++)for(let b=0;b<DIM;b++)C[a][b]+=FG[i*DIM+a]*FG[i*DIM+b]}
+ const eig=jacobi(C.map(r=>r.map(x=>x/n)),DIM).slice(0,3);PC=eig.map(e=>e.vector);SPAN=eig.map(e=>Math.sqrt(e.value));
+ for(let l=0;l<WL_;l++){let x=rnd()*2-1,y=(rnd()*2-1)*.65;for(let k=0;k<WK;k++){const a=flow(x,y);x+=Math.cos(a)*.006;y+=Math.sin(a)*.006;PATHS[(l*WK+k)*2]=x;PATHS[(l*WK+k)*2+1]=y}}
+ layMountain();
+}
+
+/* ---------- the camera: the mountain from the south, the map from above ---------- */
+const CAMS={num:{pitch:0,zoom:1.16,lift:0},ter:{pitch:1.15,zoom:1.24,lift:1},map:{pitch:0,zoom:1,lift:0}};
+const STAGE_CAM=['ter','ter','map','map','map','map','num'];
+const cam={cy:1,sy:0,cp:1,sp:0,s:1,lift:0,pitch:0};
+let camYaw=0;
+function setCam(a,b,p,push){
+ const A=CAMS[STAGE_CAM[a]],B=CAMS[STAGE_CAM[b]],pitch=lerp(A.pitch,B.pitch,p),zoom=lerp(A.zoom,B.zoom,p)*(1+push*Math.sin(pitch));
+ const yaw=Math.sin(camYaw)*.36*Math.sin(pitch);
+ cam.pitch=pitch;cam.cy=Math.cos(yaw);cam.sy=Math.sin(yaw);cam.cp=Math.cos(pitch);cam.sp=Math.sin(pitch);cam.s=Math.max(W/1.6,Hh)*zoom;cam.lift=lerp(A.lift,B.lift,p);
+}
+function proj(u,v,z,o){
+ const x=(u-.5)*1.6,y=v-.5,rx=x*cam.cy-y*cam.sy,ry=x*cam.sy+y*cam.cy,zz=z*cam.lift;
+ o[0]=rx*cam.s;o[1]=(ry*cam.cp-zz*cam.sp)*cam.s+cam.sp*Hh*.04;o[4]=ry*cam.sp+zz*cam.cp;
+}
+const set=(o,x,y,a,tone,z)=>{o[0]=x;o[1]=y;o[2]=a;o[3]=tone;o[4]=z};
+const blob=(i,o,px,py,rad)=>{const r=Math.sqrt(S[i])*rad,an=R[i]*TAU;set(o,px+Math.cos(an)*r,py+Math.sin(an)*r,.95,1,9)};
+
+/* ---------- 1 · the mountain, flat: three skylines seen from the side ---------- */
+const PK=new Float32Array(N); // height of each grain in the flat picture
+let SKY;
+function skyline(v0,v1,top,span,rough){
+ const n=1025,r=new Float32Array(n);let lo=1e9,hi=-1e9;
+ for(let i=0;i<n;i++){let m=0;for(let j=0;j<=30;j++)m=Math.max(m,elev(H0,i/(n-1),v0+(v1-v0)*j/30));r[i]=m;if(m<lo)lo=m;if(m>hi)hi=m}
+ for(let i=0;i<n;i++)r[i]=top+span*(1-Math.pow((r[i]-lo)/(hi-lo),1.6));
+ for(let step=32,amp=rough;step>=2;step/=2,amp*=.56){const d=[];for(let i=0;i<=n-1;i+=step)d.push((rnd()-.5)*amp);
   for(let i=0;i<n;i++){const k=(i/step)|0,f=i/step-k;r[i]+=d[k]+((d[k+1]??d[k])-d[k])*f}}
  return r;
 }
-const RIDGES=[
- makeRidge([[0,.62],[.09,.44],[.16,.55],[.31,.19],[.41,.46],[.52,.36],[.66,.11],[.77,.47],[.87,.29],[1,.54]],.07),
- makeRidge([[0,.58],[.13,.72],[.24,.49],[.38,.74],[.55,.56],[.64,.73],[.82,.52],[.93,.7],[1,.6]],.06),
- makeRidge([[0,.82],[.18,.76],[.34,.9],[.52,.79],[.7,.91],[.86,.8],[1,.86]],.04)];
-const ridge=(u,k)=>RIDGES[k][(u*1024)|0];
+const ridge=(u,k)=>SKY[k][(u*1024)|0];
 function ink(u,v){
  for(let k=2;k>=0;k--){const r=ridge(u,k),d=v-r;if(d<0)continue;
   if(k===2)return .8+.17*Math.sin(u*29+Math.sin(v*23)*3)*Math.sin(v*37+u*11);
@@ -37,101 +114,139 @@ function ink(u,v){
   return (k?.16:.07)+(k?.8:.72)*lit*Math.exp(-d/(k?.075:.095));}
  return .004;
 }
+function layMountain(){
+ SKY=[skyline(.25,.55,.13,.42,.05),skyline(0,.25,.49,.24,.05),skyline(.55,1,.76,.14,.035)];
+ for(let i=0;i<N;i++){let v=1,a=0;for(let k=0;k<40;k++){const c=rnd();if(rnd()<Math.pow(ink(PU[i],c),1.5)){v=c;a=.6;break}}PK[i]=a?v:rnd();LA2[i]=a}
+}
+const LA2=new Float32Array(N);
+const flatRep=(i,t,o,age)=>{
+ const z=1+.04*clamp(age/8,0,1);
+ if(i<TRACK){blob(i,o,(SUM[0]-.5)*W*z,(ridge(SUM[0],0)-.5)*Hh*z,U*.009);return}
+ set(o,(PU[i]-.5)*W*z,(PK[i]-.5)*Hh*z,LA2[i],0,9);
+};
 
-/* ---------- states: each returns a function (i,t,out) -> out=[x,y,alpha,tone] ---------- */
-let W,Hh,U,D; // canvas size, short side, pixel ratio
+/* ---------- 2 · in three dimensions: every row of its grid of heights, drawn at its height ---------- */
+const mountainRep=(i,t,o)=>{
+ if(i<TRACK){proj(SUM[0],SUM[1],hz(SUMH),o);blob(i,o,o[0],o[1],U*.009);return}
+ proj(PU[i],LV[i],hz(elev(H1,PU[i],LV[i])),o);o[1]+=(S[i]-.5)*D*.7;o[2]=LA[i];o[3]=0;
+};
+/* ---------- 2 · the map: seen from above, height survives as contour lines ---------- */
+const mapRep=(i,t,o)=>{
+ if(i<TRACK){proj(SUM[0],SUM[1],hz(SUMH),o);blob(i,o,o[0],o[1],U*.009);return}
+ proj(CU[i],CV[i],hz(elev(H0,PU[i],PV[i])),o);o[2]=CA[i];o[3]=0;
+};
 
-function samplePicture(){
- const u=new Float32Array(N),v=new Float32Array(N);
- for(let i=0;i<N;){const a=rnd(),b=rnd();if(rnd()<Math.pow(ink(a,b),1.5)){u[i]=a;v[i]=b;i++}}
- return[u,v];
-}
-function mountainState(){
- const[u,v]=samplePicture(),nx=new Float32Array(N),ny=new Float32Array(N);
- for(let i=0;i<N;i++){nx[i]=gauss();ny[i]=gauss()}
- return(i,t,o,age)=>{ // sharp, then one short breath of noise before it leaves
-  const n=Math.pow(Math.max(0,Math.sin((age-6)*1.25)),3)*.03*U;
-  o[0]=(u[i]-.5)*W+nx[i]*n;o[1]=(v[i]-.5)*Hh+ny[i]*n;o[2]=.6;o[3]=0};
-}
-// six dimensions squeezed down to one, an axis at a time, then unfolded
-function compressState(){
- const DIM=6,a=new Uint8Array(N),axis=new Uint8Array(N),f=new Float32Array(N),jx=new Float32Array(N),jy=new Float32Array(N);
- for(let i=0;i<N;i++){const dot=R[i]<.14;axis[i]=(rnd()*DIM)|0;a[i]=(rnd()*64)|0;f[i]=dot?0:rnd();const j=dot?Math.abs(gauss())*.006:(rnd()-.5)*.0024,an=rnd()*TAU;jx[i]=Math.cos(an)*j;jy[i]=Math.sin(an)*j}
- const GONE=[2.6,7.0,3.5,4.4,5.3,6.1],C=new Float32Array(DIM),FIT=[0,0],CX=new Float32Array(DIM),SY_=new Float32Array(DIM);let seen=-1,seenT=-1,sc=1;
- return(i,t,o,age)=>{
-  if(age!==seen||t!==seenT){seen=age;seenT=t;const back=ease(clamp((age-8.2)/1.6,0,1));let sum=0;
-   for(let k=0;k<DIM;k++){const c=k===0?1:1-ease(clamp((age-GONE[k])/.7,0,1))*(1-back);C[k]=c;sum+=c;const th=k*Math.PI/DIM+t*.09*(k%3-1)+t*.05;CX[k]=Math.cos(th);SY_[k]=Math.sin(th)}
-   let ex=0,ey=0;for(let k=0;k<DIM;k++){ex+=Math.abs(C[k]*CX[k]);ey+=Math.abs(C[k]*SY_[k])}FIT[0]=Math.min(W*.4/(ex||1),Hh*.8/(ex||1));sc=Math.min(Hh*.39/(ey||1),FIT[0]);}
-  let x=0,y=0;const v=a[i],ax=axis[i];
-  for(let k=0;k<DIM;k++){const c=k===ax?f[i]*2-1:(v>>k&1?1:-1);x+=c*C[k]*CX[k];y+=c*C[k]*SY_[k]}
-  const next=age<8.2&&ax>0&&age>GONE[ax]-.8&&C[ax]>.02; // the axis about to be lost turns blue
-  o[0]=x*sc*Math.min(1.45,W/Hh)*.9+jx[i]*U;o[1]=y*sc+jy[i]*U;o[2]=f[i]===0?.6:.3;o[3]=next?1:0};
-}
-const WELLS=[[-.62,-.45,1,.34],[.36,.2,1.25,.42],[-.2,.52,.75,.3],[.66,-.55,.6,.25],[-.06,-.3,.6,.28],[-.76,.5,.7,.3],[.8,.56,.65,.28]];
-let AS=1.6; // screen shape the landscape was drawn for
-function loss(x,y){
- let f=.11*Math.sin(2.3*x+1)*Math.cos(2.9*y)+.07*Math.sin(3.7*y-2.1*x),gx=.253*Math.cos(2.3*x+1)*Math.cos(2.9*y)-.147*Math.cos(3.7*y-2.1*x),gy=-.319*Math.sin(2.3*x+1)*Math.sin(2.9*y)+.259*Math.cos(3.7*y-2.1*x);
- for(const[a,b,d,s]of WELLS){const dx=x-a*AS,dy=y-b,e=d*Math.exp(-(dx*dx+dy*dy)/(s*s));f-=e;gx+=e*2*dx/(s*s);gy+=e*2*dy/(s*s)}
- return[f,gx,gy];
-}
-function descentState(){
- AS=clamp(W/Hh,.6,2.4);
- const px=new Float32Array(N),py=new Float32Array(N),tx=new Float32Array(N),ty=new Float32Array(N),M=16,PER=300;
- for(let i=M*PER,tries=0;i<N;){
-  let x=(rnd()*2-1)*AS,y=rnd()*2-1,f,gx,gy;[f]=loss(x,y);const L=Math.round(f/.075)*.075;
-  for(let k=0;k<5;k++){[f,gx,gy]=loss(x,y);const g=gx*gx+gy*gy+1e-6,st=clamp((f-L)/g,-.1,.1);x-=st*gx;y-=st*gy}
-  [f,gx,gy]=loss(x,y);if((Math.abs(f-L)>.004||Math.abs(x)>AS*1.02||Math.abs(y)>1.02)&&++tries<N*4)continue;
-  const m=Math.hypot(gx,gy)+1e-6;px[i]=x;py[i]=y;tx[i]=-gy/m;ty[i]=gx/m;i++;
+/* ---------- the field: one arrow per cell of the screen ---------- */
+let NX=1,NY=1,NC=1,TX,TY,VX0,VY0,CELLF,PLOT={ox:0,oy:0,sx:1,sy:1};
+function layField(){
+ NX=Math.round(W/D/16);NY=Math.round(Hh/D/16);NC=NX*NY;TX=new Float32Array(NC);TY=new Float32Array(NC);VX0=new Float32Array(NC);VY0=new Float32Array(NC);CELLF=new Float32Array(NC*2);
+ const s=Math.max(W/1.6,Hh),cell=Math.min(W/NX,Hh/NY);
+ const sumCell=clamp(Math.floor(((SUM[1]-.5)*s+Hh/2)/(Hh/NY)),0,NY-1)*NX+clamp(Math.floor(((SUM[0]-.5)*1.6*s+W/2)/(W/NX)),0,NX-1);
+ let x0=0,x1=0,y0=0,y1=0;
+ for(let k=0;k<NC;k++){
+  const me=k===sumCell,cx=me?(SUM[0]-.5)*1.6*s:((k%NX)+.5)/NX*W-W/2,cy=me?(SUM[1]-.5)*s:(((k/NX)|0)+.5)/NY*Hh-Hh/2,a=airAt(cx,cy),v_=wind(cx/s/1.6+.5,cy/s+.5),sp=Math.hypot(v_[0],v_[1]),w=[a[0]*sp,a[1]*sp];
+  VX0[k]=w[0];VY0[k]=w[1];TX[k]=cx;TY[k]=cy;CELLF[k*2]=w[0];CELLF[k*2+1]=w[1];
+  if(w[0]<x0)x0=w[0];if(w[0]>x1)x1=w[0];if(w[1]<y0)y0=w[1];if(w[1]>y1)y1=w[1];
  }
- const paths=[];for(let m=0;m<M;m++){let x=(rnd()*1.7-.85)*AS,y=rnd()*1.6-.8,vx=0,vy=0;const p=[];
-  for(let k=0;k<240;k++){const[,gx,gy]=loss(x,y);vx=vx*.94-gx*.0007;vy=vy*.94-gy*.0007;x+=vx;y+=vy;p.push(x,y)}paths.push(p)}
- return(i,t,o,age)=>{
-  const sx=W/2/AS,sy=Hh/2;
-  if(i<M*PER){const m=(i/PER)|0,p=paths[m],head=clamp(age*24-m*4,0,239),trail=R[i]<.55?0:Math.pow(S[i],2)*60;
-   const k=(clamp(head-trail,0,239)|0)*2,r=trail?0:Math.sqrt(S[i])*U*.008;
-   o[0]=p[k]*sx+Math.cos(R[i]*99)*r;o[1]=p[k+1]*sy+Math.sin(R[i]*99)*r;o[2]=trail?.45:.85;o[3]=2}
-  else{const w=Math.sin(t*.7+R[i]*TAU)*.022;o[0]=(px[i]+tx[i]*w)*sx;o[1]=(py[i]+ty[i]*w)*sy;o[2]=.26;o[3]=0}};
+ PLOT.sx=W*.9/(x1-x0);PLOT.sy=Hh*.88/(y1-y0);PLOT.ox=-(x0+x1)/2*PLOT.sx;PLOT.oy=-(y0+y1)/2*PLOT.sy;
+ PLOT.cell=cell;PLOT.sum=sumCell;
 }
-function matrixState(){
- const COLS=Math.max(16,Math.round(W/D/32)),ROWS=Math.max(14,Math.round(Hh/D/28)),[u,v]=samplePicture(),dx=new Float32Array(N),dy=new Float32Array(N);
- const CW=44,CH=44,glyph={};
- const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d',{willReadFrequently:true});
- x.font='30px '+(getComputedStyle(root).getPropertyValue('--font-geist-mono')||'ui-monospace');x.textAlign='center';x.textBaseline='middle';
- const pts=s=>{if(glyph[s])return glyph[s];x.clearRect(0,0,CW,CH);x.fillText(s,22,23);const d=x.getImageData(0,0,CW,CH).data,p=[];for(let k=0;k<CW*CH;k++)if(d[k*4+3]>110)p.push(k);return glyph[s]=p};
+// grain i draws part of an arrow: tail, then vector
+function arrowAt(i,o,tx,ty,vx,vy,q){
+ let x=tx,y=ty;
+ if(R[i]<.66){x+=vx*q;y+=vy*q}else{const side=R[i]<.83?1:-1,b=q*.38;x+=vx*(1-b)-side*vy*b*.62;y+=vy*(1-b)+side*vx*b*.62}
+ o[0]=x;o[1]=y;
+}
+const cellOf=i=>i<TRACK?PLOT.sum:i%NC;
+const gusting=(k,t)=>{const c=Math.sin(t*1.5-(TX[k]*.86+TY[k]*.5)/U*9);return[.95+.45*c,Math.sin(t*.9+TX[k]/U*6-TY[k]/U*4)*.1]};
+function windArrow(i,t,o){
+ const k=cellOf(i),[len,turn]=gusting(k,t),c=Math.cos(turn),n=Math.sin(turn),L=PLOT.cell*len*(i<TRACK?2.4:1);
+ const vx=(VX0[k]*c-VY0[k]*n)*L,vy=(VX0[k]*n+VY0[k]*c)*L;
+ arrowAt(i,o,TX[k]-vx/2,TY[k]-vy/2,vx,vy,S[i]);
+ o[2]=i<TRACK?.95:.72;o[3]=i<TRACK?1:0;o[4]=0;
+}
+/* ---------- 3 · wind: it flows over the map, then is sampled into arrows ---------- */
+const A2=[0,0,0,0,0];
+const windRep=(i,t,o,age)=>{
+ const sample=ease(clamp((age-5.2-S[(i*7)%N]*1.4)/1.3,0,1));
+ if(sample>=1){windArrow(i,t,o);return}
+ if(i<TRACK){proj(SUM[0],SUM[1],0,o);blob(i,o,o[0],o[1],U*.009)}
+ else{const l=i%WL_,tail=S[i]*S[i]*34,head=(t*22+(l*37)%WK)%WK,k=head-tail,j=(l*WK+(((k%WK)+WK)%WK|0))*2;
+  set(o,PATHS[j]*W*FX,PATHS[j+1]*Hh*FY,k<0?0:(1-tail/34)*.62*Math.min(1,(WK-head)/14),0,0)}
+ if(sample>0){windArrow(i,t,A2);for(let k=0;k<3;k++)o[k]=lerp(o[k],A2[k],sample);if(sample>.5)o[3]=A2[3]}
+};
+/* ---------- 4 · every arrow moved to one origin: its tip is now a point ---------- */
+const plotRep=(i,t,o,age)=>{
+ const k=cellOf(i),[len,turn]=gusting(k,t),m=ease(clamp((age-.4-fr(k*.6180339)*.9)/2.2,0,1)),c=ease(clamp((age-4.2-R[(i*5)%N]*.9)/1.5,0,1));
+ // two hairlines through the origin
+ if(i>=TRACK&&S[(i*3)%N]<.025){const q=R[i]-.5,h=S[i]<.5;set(o,h?q*W:PLOT.ox,h?PLOT.oy:q*Hh,.4*ease(clamp((age-1.4)/1.5,0,1)),0,0);
+  if(age<1.4){windArrow(i,t,A2);o[0]=A2[0];o[1]=A2[1]}return}
+ const an=turn*(1-m),cs=Math.cos(an),sn=Math.sin(an),L=PLOT.cell*len*(i<TRACK?2.4:1),px=VX0[k]*cs-VY0[k]*sn,py=VX0[k]*sn+VY0[k]*cs;
+ const vx=lerp(px*L,VX0[k]*PLOT.sx,m),vy=lerp(py*L,VY0[k]*PLOT.sy,m),tx=lerp(TX[k]-px*L/2,PLOT.ox,m),ty=lerp(TY[k]-py*L/2,PLOT.oy,m);
+ const shaft=i<TRACK||fr(i*.7548777)<.07; // a few stay behind as the lines from the origin
+ arrowAt(i,o,tx,ty,vx,vy,shaft?S[i]:lerp(S[i],1,c));
+ if(!shaft){const r=Math.sqrt(R[(i*9)%N])*D*2.2*c,a=S[(i*11)%N]*TAU;o[0]+=Math.cos(a)*r;o[1]+=Math.sin(a)*r}
+ o[2]=i<TRACK?.95:shaft?lerp(.72,.13,c):.72*lerp(1,.55,c*m);o[3]=i<TRACK?1:0;o[4]=0;
+};
+/* ---------- 5 · embedding: more numbers per spot, more dimensions, then projected flat ---------- */
+const E={unfold:0,flat:0,cy:1,sy:0,cb:1,sb:0,sx:1,sy_:1,ray:0};
+function embedFrame(age){
+ E.unfold=ease(clamp((age-.4)/3,0,1));E.flat=ease(clamp((age-5)/2.2,0,1));
+ const face=ease(clamp((age-7.2)/1.8,0,1)),th=(.95+(age-3)*.07)*E.unfold*(1-face),be=.42*E.unfold*(1-face);
+ E.cy=Math.cos(th);E.sy=Math.sin(th);E.cb=Math.cos(be);E.sb=Math.sin(be);
+ const fit=lerp(.82,1.12,face);E.sx=W*.21/SPAN[0]*fit;E.sy_=Hh*.23/SPAN[1]*fit;
+ E.ray=clamp((age-3.6)/.8,0,1)*(1-clamp((age-7)/.8,0,1));
+}
+const dot=(off,e)=>FG[off]*e[0]+FG[off+1]*e[1]+FG[off+2]*e[2];
+function view(a,b,c,o){const x=a*E.cy+c*E.sy,z=-a*E.sy+c*E.cy;o[0]=x*E.sx;o[1]=-(b*E.cb-z*E.sb)*E.sy_;return b*E.sb+z*E.cb}
+const embedRep=(i,t,o,age)=>{
+ const role=S[(i*13)%N],me=i<TRACK;
+ if(!me&&role<.05){ // the plane the points are about to fall onto
+  const q=R[i]-.5,line=((S[i]*11)|0)/10-.5,across=fr(S[i]*97)<.5;view((across?q:line)*SPAN[0]*4.4,(across?line:q)*SPAN[1]*4.4,0,o);o[2]=.3*E.ray+0;o[3]=0;o[4]=0;return}
+ const ray=!me&&role<.13,j=ray?TRACK+(i%240)*193:i,off=j*DIM,k=cellOf(j);
+ const a=dot(off,PC[0]),b=dot(off,PC[1]),c=dot(off,PC[2]),depth=view(a,b,c*(ray?S[i]:1-E.flat),o);
+ const m=E.unfold;
+ if(m<1){const px=PLOT.ox+PLOT.sx*lerp(CELLF[k*2],MEAN[0]+SD[0]*FG[off],m),py=PLOT.oy+PLOT.sy*lerp(CELLF[k*2+1],MEAN[1]+SD[1]*FG[off+1],m);o[0]=lerp(px,o[0],m);o[1]=lerp(py,o[1],m)}
+ if(me){const r=Math.sqrt(S[i])*U*.01,an=R[i]*TAU;o[0]+=Math.cos(an)*r;o[1]+=Math.sin(an)*r;o[2]=.95;o[3]=1;o[4]=0;return}
+ o[2]=ray?lerp(.34,.3,E.ray):clamp(.52+depth*.14,.18,.85);if(ray)o[2]*=Math.max(E.ray,1-m);o[3]=ray&&j%3===0?E.ray:0;o[4]=0;
+};
+/* ---------- 6 · numbers: the grid of heights itself, typeset ---------- */
+const DX=new Float32Array(N),DY=new Float32Array(N),DA=new Float32Array(N);
+let crisp=0; // how far the typeset digits have taken over from their grains
+function typeset(){
+ nc.width=W;nc.height=Hh;const x=nc.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,W,Hh);
+ const cols=Math.floor(W/D/34),rows=Math.floor(Hh/D/13),cw=W/cols,ch=Hh/rows,s=Math.max(W/1.6,Hh)*CAMS.num.zoom;
+ x.font=Math.round(9*D)+'px '+MONO;x.textAlign='center';x.textBaseline='middle';
+ const sc=Math.floor((SUM[0]-.5)*1.6*s/cw+cols/2),sr=Math.floor((SUM[1]-.5)*s/ch+rows/2),list=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const sx=(c+.5)*cw-W/2,sy=(r+.5)*ch-Hh/2,me=c===sc&&r===sr,h=Math.round(me?SUMH:elev(H0,sx/s/1.6+.5,sy/s+.5));
+  if(WALLS.some(w=>wall(w,sx,sy,cw*.4)))continue;
+  const k=clamp((h-LO)/(HI-LO),0,1),a=me?1:.32+.68*Math.pow(k,1.7);x.fillStyle=me?'#0071f6':'rgba(0,0,0,'+a.toFixed(3)+')';x.fillText(String(h),sx+W/2,sy+Hh/2);list.push([c,r,a]);
+ }
+ const img=x.getImageData(0,0,W,Hh).data,key={};
+ for(const[c,r,a]of list){const p=[];const x0=Math.floor(c*cw),y0=Math.floor(r*ch);for(let y=y0;y<y0+ch&&y<Hh;y++)for(let q=x0;q<x0+cw&&q<W;q++)if(img[(y*W+q)*4+3]>40)p.push(q-W/2,y-Hh/2);key[r*cols+c]={p,a}}
  for(let i=0;i<N;i++){
-  const cx=(u[i]*COLS)|0,cy=(v[i]*ROWS)|0,val=Math.round(ink((cx+.5)/COLS,(cy+.5)/ROWS)*99);
-  const p=pts(String(val).padStart(2,'0')),k=p[(rnd()*p.length)|0];
-  dx[i]=(cx+(k%CW+rnd())/CW)/COLS;dy[i]=(cy+(((k/CW)|0)+rnd())/CH)/ROWS;
+  const sx=(PU[i]-.5)*1.6*s,sy=(PV[i]-.5)*s,c=Math.floor((sx+W/2)/cw),r=Math.floor((sy+Hh/2)/ch),cell=key[i<TRACK?sr*cols+sc:r*cols+c];
+  if(cell&&cell.p.length&&(i<TRACK||c>=0&&c<cols&&r>=0&&r<rows)){const k=((R[i]*cell.p.length/2)|0)*2;DX[i]=cell.p[k]+S[i];DY[i]=cell.p[k+1]+R[(i*3)%N];DA[i]=cell.a}
+  else{DX[i]=sx;DY[i]=sy;DA[i]=0}
  }
- return(i,t,o,age)=>{
-  const sw=clamp(.5-.62*Math.cos(Math.max(0,age-.8)*.75),0,1),num=clamp((sw-u[i])*14,0,1);
-  o[0]=(u[i]+(dx[i]-u[i])*num-.5)*W;o[1]=(v[i]+(dy[i]-v[i])*num-.5)*Hh;o[2]=.34+num*.2;o[3]=0};
 }
-const flow=(x,y)=>Math.sin(x*3.1+Math.sin(y*2.3))*1.7+Math.cos(y*3.7-x*1.3)*1.3;
-function windState(){
- const L=1400,K=90,p=new Float32Array(L*K*2);
- for(let l=0;l<L;l++){let x=(rnd()*2-1)*1.0,y=(rnd()*2-1)*.65;for(let k=0;k<K;k++){const a=flow(x,y);x+=Math.cos(a)*.006;y+=Math.sin(a)*.006;p[(l*K+k)*2]=x;p[(l*K+k)*2+1]=y}}
- return(i,t,o)=>{
-  const l=i%L,tail=S[i]*S[i]*34,head=(t*22+(l*37)%K)%K,k=head-tail;
-  const j=(l*K+(((k%K)+K)%K|0))*2;o[0]=p[j]*W*.52;o[1]=p[j+1]*Hh*.8;
-  o[2]=k<0?0:(1-tail/34)*.5*Math.min(1,(K-head)/14);o[3]=0};
-}
+const numbersRep=(i,t,o)=>set(o,DX[i],DY[i],DA[i]*.85*(1-.93*crisp),i<TRACK?1:0,9);
 
-const DEFS=[
- ['finding the valleys',descentState],
- ['mountains',mountainState],
- ['six dimensions to one',compressState],
- ['an image is only numbers',matrixState],
- ['a vector field',windState]];
+const DEFS=[['the mountain',flatRep],['the mountain in three dimensions',mountainRep],['the map',mapRep],['the wind',windRep],['every arrow from one origin',plotRep],['projected into fewer dimensions',embedRep],['the numbers',numbersRep]];
+
+/* the mountain's surface, drawn only into the depth buffer so ridges hide what is behind them */
+const MW=200,MH=125,MESH=new Float32Array(MW*MH*3),tmp=[0,0,0,0,0];
+function buildMesh(){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=x/(MW-1),v=y/(MH-1);proj(u,v,hz(elev(H0,u,v)),tmp);const k=(y*MW+x)*3;MESH[k]=tmp[0];MESH[k+1]=tmp[1];MESH[k+2]=tmp[4]}}
 
 /* ---------- the loop, and the three ways one state bends into the next ---------- */
-const HOLD=[8,8,10,8,7],MORPH=2.8,VERBS=['diffuse','bend','blow'];
-let states=[],cur=0,prev=0,age=0,prevAge=0,mp=1,verb=0,T=0,held=false;
+const HOLD=[6,7,5.5,10,6.5,10.5,6],MORPH=3;
+let states=[],cur=0,prev=0,age=0,prevAge=0,mp=1,T=0,held=false;
 const nav=root.querySelector('nav');
 nav.textContent='';
 DEFS.forEach((d,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',d[0]);b.onclick=()=>go(k);nav.appendChild(b)});
 function label(){[...nav.children].forEach((b,k)=>b.className=k===cur?'on':'')}
-function go(k){k=(k+DEFS.length)%DEFS.length;if(k===cur&&mp>=1)return;prev=cur;prevAge=age;cur=k;age=0;mp=0;verb=(verb+1)%3;label()}
+function go(k){k=(k+DEFS.length)%DEFS.length;if(k===cur&&mp>=1)return;prev=cur;prevAge=age;cur=k;age=0;mp=0;label()}
 
 /* ---------- mouse: hover pushes, hold whirls, release bursts ---------- */
 const P={x:1e9,y:1e9,vx:0,vy:0,down:0};
@@ -193,11 +308,12 @@ function show(name){
  clearTimeout(leave);leave=0;
  if(open===name)return;
  const wasUp=g>.05;
- if(wasUp){OX.set(X);OY.set(Y);sw=0}else{kind=cur;sw=1}
+ if(wasUp){OX.set(X);OY.set(Y);sw=0}else{kind=[1,1,0,4,2,2,3][cur];sw=1}
  open=shown=name;flash=1;fill(name);words.forEach(w=>w.classList.toggle('on',w.dataset.p===name));
 }
 function hide(){open=null;leave=0;words.forEach(w=>w.classList.remove('on'))}
 
+const WELLS=[[-.62,-.45],[.36,.2],[-.2,.52],[.66,-.55],[-.06,-.3],[-.76,.5],[.8,.56]];
 // five ways to become words. a: where the grain is in the visual, b: its letter, p: 0..1
 const mix=(a,b,p)=>a+(b-a)*p,c1=x=>x<0?0:x>1?1:x,OUT=[0,0];
 const MUTATE=[
@@ -224,7 +340,7 @@ const MUTATE=[
 const HX=new Float32Array(N),HY=new Float32Array(N),SX=new Float32Array(N),SY=new Float32Array(N),isHead=i=>R[i]>.84;
 function headTargets(){const pts=textPixels(words);if(!pts.length)return;for(let i=0;i<N;i++)if(isHead(i)){const q=pts[(S[i]*pts.length)|0];HX[i]=q[0]+R[(i*3)%N]-.5;HY[i]=q[1]+R[(i*5)%N]-.5}}
 function ui(){
- const intro=ease(c1((T-1.5)/.8));words.forEach(w=>w.style.opacity=intro);
+ const intro=came?1:ease(c1((T-1.5)/.8));words.forEach(w=>w.style.opacity=intro);
  lines.forEach((e,l)=>{const o=c1((c1(g*1.7-lineD[l]*.7)-.8)/.2)*c1(sw*4-3);lineO[l]=o;e.style.opacity=o;e.style.pointerEvents=open&&o>.6?'auto':'none'});
 }
 const over=(e,el,pad)=>{const r=el.getBoundingClientRect();return{l:r.left-pad,r:r.right+pad,t:r.top-pad,b:r.bottom+pad}};
@@ -258,26 +374,37 @@ function wall(w,x,y,m){
 }
 
 /* ---------- simulate ---------- */
-const A=[0,0,0,0],B=[0,0,0,0];
+const A=[0,0,0,0,0],B=[0,0,0,0,0];
 function step(dt){
  T+=dt;age+=dt;prevAge+=dt;
  if(mp<1)mp=Math.min(1,mp+dt/MORPH);else if(!held&&!P.down&&!open&&g===0&&age>HOLD[cur])go(cur+1);
  g=open?Math.min(1,g+dt/1.7):Math.max(0,g-dt/1.3);if(sw<1)sw=Math.min(1,sw+dt/1.1);if(g===0)shown=null;
  flash=Math.max(0,flash-dt/.6);
- const fx=MUTATE[kind],sq=ease(sw),headW=1-ease(c1((T-2.3)/1.1));
+ camYaw+=dt*.3;
+ setCam(mp<1?prev:cur,cur,ease(mp),(cur===1?age:prevAge)*.006);
+ if(cur===5||prev===5)embedFrame(cur===5?age:prevAge);
+ crisp=(cur===6?clamp((mp-.8)/.2,0,1):prev===6&&mp<1?clamp(1-mp/.2,0,1):0)*(1-clamp(g*3,0,1));
+ const fx=MUTATE[kind],sq=ease(sw),headW=came?0:1-ease(c1((T-2.3)/1.1));
  if(P.down)P.down+=dt;
  const to=states[cur],from=states[prev],morphing=mp<1,near=U*(P.down?.34:.11),near2=near*near;
  const k=150*dt,keep=Math.exp(-13*dt),M=48*D,loose=Math.exp(-2.2*dt),cool=dt*.55;
  for(let i=0;i<N;i++){
-  to(i,T,B,age);let tx=B[0],ty=B[1],al=B[2],tone=B[3];
+  to(i,T,B,age);let tx=B[0],ty=B[1],al=B[2],tone=B[3],dp=B[4];
   if(morphing){
-   const p=ease(clamp(mp*1.45-R[i]*.45,0,1)),bump=Math.sin(p*Math.PI);
-   from(i,T,A,prevAge);
-   tx=A[0]+(tx-A[0])*p;ty=A[1]+(ty-A[1])*p;al=A[2]+(al-A[2])*p;tone=p<.5?A[3]:tone;
-   if(S[i]<.4)tone=Math.max(tone,bump*.9);
-   if(verb===0){const r=bump*U*.16*S[i],a=R[(i*13)%N]*TAU;tx+=Math.cos(a)*r;ty+=Math.sin(a)*r}
-   else if(verb===1){const th=bump*.7,c=Math.cos(th),s=Math.sin(th),x=tx+ty*bump*.55;tx=x*c-ty*s;ty=x*s+ty*c}
-   else{const a=flow(tx/U*1.6,ty/U*1.6),r=bump*U*.13*(.6+S[i]*.4);tx+=Math.cos(a)*r;ty+=Math.sin(a)*r}
+   states[prev](i,T,A,prevAge);
+   if(prev===2&&cur===3&&i>=TRACK){ // a gust crosses the map: contour grain blows off along the air and comes back as streaks
+    const front=mp*1.55,xa=A[0]/W+.5,out=clamp((front-xa)/.22,0,1),gust=U*.14;
+    if(out<1){const v=airAt(A[0],A[1]);tx=A[0]+v[0]*gust*out*out;ty=A[1]+v[1]*gust*out*out;al=A[2]*(1-out);tone=A[3];dp=A[4]}
+    else{const inn=clamp((front-Math.max(xa,tx/W+.5)-.12)/.3,0,1),v=airAt(tx,ty),back=gust*(1-inn)*(1-inn);tx-=v[0]*back;ty-=v[1]*back;al*=inn;
+     if(inn===0){X[i]=tx;Y[i]=ty;VX[i]=VY[i]=0}} // unseen, so it can jump
+   }else{
+   let p,py;
+   if(prev===5&&cur===6){ // tabulate: every point finds its column, then its row
+    p=ease(clamp(mp*2.1-S[i]*.5,0,1));py=ease(clamp(mp*2.1-.8-S[i]*.3,0,1))}
+   else{const d=prev>=3&&cur>=4&&cur<6?0:Math.min(1,Math.hypot(PU[i]-SUM[0],PV[i]-SUM[1])*1.3);p=py=ease(clamp(mp*1.5-d*.5,0,1))}
+   tx=A[0]+(tx-A[0])*p;ty=A[1]+(ty-A[1])*py;al=A[2]+(al-A[2])*py;tone=py<.5?A[3]:tone;dp=py<.5?A[4]:dp;
+   if(i>=TRACK&&S[i]<.06)tone=Math.max(tone,Math.sin(p*Math.PI)*.9);
+   }
   }
   if(flash>0&&g===0)tone=Math.max(tone,flash*.85);
   let stiff=1;
@@ -293,11 +420,12 @@ function step(dt){
    }else{al*=1-c1(g*1.5);tone=Math.max(tone,flash)}
   }
   if(T<3.6){
+   const head=!came&&isHead(i);
    const q=ease(c1(T/1.7-R[(i*3)%N]*.3));
-   if(isHead(i)&&headW>0){tx=mix(tx,HX[i],headW);ty=mix(ty,HY[i],headW);al=mix(al,.9*(1-.85*ease(c1((T-1.5)/.8))),headW);stiff=2}
+   if(head&&headW>0){tx=mix(tx,HX[i],headW);ty=mix(ty,HY[i],headW);al=mix(al,.9*(1-.85*ease(c1((T-1.5)/.8))),headW);stiff=2}
    tx=mix(SX[i],tx,q);ty=mix(SY[i],ty,q);
   }
-  const hello=T<3.6&&isHead(i)&&headW>0; // grain still spelling a corner word is allowed inside its wall
+  const hello=!came&&T<3.6&&isHead(i)&&headW>0; // grain still spelling a corner word is allowed inside its wall
   if(!hello)for(const w of WALLS)if(wall(w,tx,ty,M)){const push=M*Math.exp((NR[0]-M)/M)-NR[0];tx+=NR[1]*push;ty+=NR[2]*push;if(NR[0]<0)al*=Math.max(.06,1+NR[0]/M)} // bend round it
   let x=X[i],y=Y[i],vx=VX[i],vy=VY[i],h=H[i];
   const dx=x-P.x,dy=y-P.y,d2=dx*dx+dy*dy;
@@ -316,48 +444,60 @@ function step(dt){
    if(h>.05){if(Math.abs(x)>W/2&&x*vx>0)vx*=-.8;if(Math.abs(y)>Hh/2&&y*vy>0)vy*=-.8} // and off the screen's edges
   }
   X[i]=x;Y[i]=y;VX[i]=vx;VY[i]=vy;H[i]=h>cool?Math.min(h,1)-cool:0;
-  buf[i*4]=X[i];buf[i*4+1]=Y[i];buf[i*4+2]=al;buf[i*4+3]=tone;
+  buf[i*5]=X[i];buf[i*5+1]=Y[i];buf[i*5+2]=al;buf[i*5+3]=tone;buf[i*5+4]=g>0?9:dp;
  }
  P.vx*=.8;P.vy*=.8;ui();
+ nc.style.opacity=crisp;
 }
 
 /* ---------- draw ---------- */
 const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
-const prog=gl.createProgram();
-gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec4 a;uniform vec2 res;uniform float size;varying float al;varying float tone;
-void main(){gl_Position=vec4(a.x/res.x*2.,-a.y/res.y*2.,0.,1.);gl_PointSize=a.w>1.5?size*1.35:size;al=a.z;tone=a.w;}`));
-gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying float al;varying float tone;
-void main(){vec3 c=mix(vec3(0.),vec3(0.,.443,.965),clamp(tone,0.,1.));gl_FragColor=vec4(c*al,al);}`));
-gl.linkProgram(prog);gl.useProgram(prog);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
-const loc=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,0,0);
-gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
-function draw(){gl.clear(gl.COLOR_BUFFER_BIT);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf);gl.drawArrays(gl.POINTS,0,N)}
+const link=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p};
+const prog=link(`attribute vec4 a;attribute float d;uniform vec2 res;uniform float size;varying float al;varying float tone;
+void main(){gl_Position=vec4(a.x/res.x*2.,-a.y/res.y*2.,d>8.?-.99:clamp(-d*.35-.012,-.98,.98),1.);gl_PointSize=size;al=a.z;tone=a.w;}`,
+`precision mediump float;varying float al;varying float tone;void main(){vec3 c=mix(vec3(0.),vec3(0.,.443,.965),clamp(tone,0.,1.));gl_FragColor=vec4(c*al,al);}`);
+const solid=link(`attribute vec3 p;uniform vec2 res;void main(){gl_Position=vec4(p.x/res.x*2.,-p.y/res.y*2.,clamp(-p.z*.35,-.97,.97),1.);}`,`precision mediump float;void main(){gl_FragColor=vec4(0.);}`);
+const pb=gl.createBuffer(),mb=gl.createBuffer(),ib=gl.createBuffer(),idx=[];
+for(let y=0;y<MH-1;y++)for(let x=0;x<MW-1;x++){const k=y*MW+x;idx.push(k,k+1,k+MW,k+1,k+MW+1,k+MW)}
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
+const la=gl.getAttribLocation(prog,'a'),ld=gl.getAttribLocation(prog,'d'),lp=gl.getAttribLocation(solid,'p');
+gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);gl.depthFunc(gl.LEQUAL);
+function draw(){
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(g===0&&(cur===1&&mp>.55||cur===2&&mp<1&&cam.pitch>.35)){
+  buildMesh();gl.useProgram(solid);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.colorMask(false,false,false,false);
+  gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.bufferData(gl.ARRAY_BUFFER,MESH,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);gl.disableVertexAttribArray(lp);gl.colorMask(true,true,true,true);
+ }else gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(prog);gl.enable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf);
+ gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,4,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(ld);gl.vertexAttribPointer(ld,1,gl.FLOAT,false,20,16);
+ gl.drawArrays(gl.POINTS,0,N);gl.disableVertexAttribArray(la);gl.disableVertexAttribArray(ld);
+}
 function resize(){
  D=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*D;Hh=cv.height=innerHeight*D;U=Math.min(W,Hh);
  gl.viewport(0,0,W,Hh);makeWalls();
- gl.uniform2f(gl.getUniformLocation(prog,'res'),W,Hh);
- gl.uniform1f(gl.getUniformLocation(prog,'size'),Math.max(1,D*clamp(U/D/560,.9,1.7)));
- draw();
+ for(const p of [prog,solid]){gl.useProgram(p);gl.uniform2f(gl.getUniformLocation(p,'res'),W,Hh)}
+ gl.useProgram(prog);gl.uniform1f(gl.getUniformLocation(prog,'size'),Math.max(1,D*clamp(U/D/620,.9,1.5)));
 }
 
-document.fonts.ready.finally(()=>{
+Promise.all([fetch('/grain/superior.bin').then(r=>{if(!r.ok)throw new Error('no height data');return r.arrayBuffer()}),document.fonts.ready]).then(([bytes])=>{
  if(dead)return;
- resize();on(window,'resize',()=>{resize();if(states.length){headTargets();if(shown){fill(shown);sw=1}}});
- states=DEFS.map(d=>d[1]());
- for(let i=0;i<N;i++){X[i]=SX[i]=(rnd()-.5)*W*1.1;Y[i]=SY[i]=(rnd()-.5)*Hh*1.1}
+ H0=Float32Array.from(new Int16Array(bytes));
+ resize();prepare();layField();typeset();
+ on(window,'resize',()=>{resize();layField();typeset();headTargets();if(shown){fill(shown);sw=1}});
+ states=DEFS.map(d=>d[1]);
+ // grain starts scattered, or as whatever was on the page you came from
+ for(let i=0;i<N;i++){const k=came?((S[(i*7)%N]*came.length/2)|0)*2:0;
+  X[i]=SX[i]=came?came[k]*D-W/2+R[i]*2:(rnd()-.5)*W*1.1;Y[i]=SY[i]=came?came[k+1]*D-Hh/2+S[i]*2:(rnd()-.5)*Hh*1.1}
  headTargets();
  label();
- if(Q.has('t'))return setTimeout(()=>{resize();headTargets(); // deterministic still: ?t=seconds, &open=blog&o=seconds after opening, &then=work&o2=s, &poke=1
-  const end=+Q.get('t'),dt=1/30,run=s=>{for(let k=0;k<s;k+=dt)step(dt)};run(end);
+ if(Q.has('t')){const end=+Q.get('t'),dt=1/30,run=s=>{for(let k=0;k<s;k+=dt)step(dt)};run(end); // a still: ?t=seconds, &open=blog
   if(Q.has('open')){show(Q.get('open'));run(+(Q.get('o')??2.2))}
-  if(Q.has('then')){show(Q.get('then'));run(+(Q.get('o2')??2.2))}
-  if(Q.has('poke')){burst(-U*.1,0,U*3);run(7*dt)}
-  draw();
- },400);
+  draw();root.dataset.still='1';return}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)held=true;
  let last=performance.now();
  (function frame(now){if(dead)return;const dt=clamp((now-last)/1000,0,1/30);last=now;if(dt>0){step(dt);draw()}raf=requestAnimationFrame(frame)})(last);
-});
-return()=>{dead=true;cancelAnimationFrame(raf);clearTimeout(leave);ac.abort();panel.textContent='';words.forEach(w=>w.classList.remove('on'))};
+}).catch(e=>{console.error(e);if(!dead){root.classList.add('nogl')}});
+return()=>{dead=true;cancelAnimationFrame(raf);clearTimeout(leave);ac.abort();nc.remove();panel.textContent='';words.forEach(w=>w.classList.remove('on'))};
 }

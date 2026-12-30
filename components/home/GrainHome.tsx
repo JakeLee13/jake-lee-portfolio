@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { arrive } from "@/components/grain/handoff";
 import { startGrain, type Panels, type PanelLine } from "./engine";
 import "./home.css";
 
@@ -13,7 +14,7 @@ export default function GrainHome({ panels }: { panels: Panels }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (root.current) return startGrain(root.current, panels);
+    if (root.current) return startGrain(root.current, panels, arrive());
   }, [panels]);
 
   return (
@@ -36,7 +37,7 @@ export default function GrainHome({ panels }: { panels: Panels }) {
           Working on
         </button>
       </footer>
-      <nav aria-label="Visuals" />
+      <nav aria-label="Views of one mountain" />
       {/* The same content as plain text, for screen readers, search engines and browsers without WebGL */}
       <div className="plain">
         <h1>Jake Lee</h1>
