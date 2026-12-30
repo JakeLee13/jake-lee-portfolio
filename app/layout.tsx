@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
+import GrainVeil from "@/components/blog/GrainVeil";
 
 export const metadata: Metadata = {
   title: "Jacob Lee",
@@ -30,6 +31,7 @@ export default function RootLayout({
     >
       <body className="font-sans">
         <div className="min-h-dvh">{children}</div>
+        <GrainVeil />
       </body>
     </html>
   );
