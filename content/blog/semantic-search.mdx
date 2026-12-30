@@ -14,7 +14,7 @@ Under that box is one problem: **find the things closest in meaning to something
 
 <Doors />
 
-This post builds that engine from the ground up on a real catalog, 3,948 listings scraped in December 2026, following her request the whole way.
+This post builds that engine from the ground up on a real catalog, 3,948 listings scraped in December 2026, following her request the whole way. At the end it [runs in your browser](#try-it), and you can ask it anything.
 
 ## Count the words
 
@@ -133,13 +133,21 @@ score = Σ over query words of
         tf + k1 × (1 − b + b × |doc| / avg_doc)
 ```
 
+<Words />
+
+So keyword search on its own still gets her wrong. Rarity is a good guess at importance and nothing more: "kind" is rare in product listings and means nothing in her sentence. "Girlfriend" and "nice" match no listing at all.
+
 Now there are two ranked lists with scores on completely different scales. **Reciprocal rank fusion** ignores the scores and uses only positions:
 
 ```
 fused(d) = Σ 1 / (60 + rank of d in each list)
 ```
 
-A product near the top of both lists beats one that tops a single list.
+A product near the top of both lists beats one that tops a single list. Here is her request going all the way through:
+
+<Flow />
+
+And the running count for the hoodie we are following:
 
 <Results stage="hybrid" />
 
@@ -208,6 +216,10 @@ LIMIT  5;
 
 `<=>` is cosine distance in [pgvector](https://github.com/pgvector/pgvector), which turns Postgres into a vector database. One catch once you add an approximate index: the filter is not guaranteed to run first. Postgres can walk the index and throw away rows that fail the filter afterwards, so a strict filter may return fewer rows than you asked for. pgvector's iterative index scans keep walking until enough rows pass.
 
+Here is that difference on her request, with the ten nearest styles and one rule:
+
+<Rules />
+
 The line to remember: **embeddings influence, filters enforce.**
 
 ## From thousands to a billion
@@ -240,7 +252,7 @@ As dimensions grow, random points drift toward being the same distance from each
 | 100 | 0.69 |
 | 384 | 0.83 |
 
-This is why tree indexes that split space by distance stop working, and why the map at the top (t-SNE) only tries to keep *neighbors* together. Its axes and the gaps between clusters mean nothing. Real embeddings are far more structured than random points, which is why search works at all.
+This is why tree indexes that split space by distance stop working, and why the map above (t-SNE) only tries to keep *neighbors* together. Its axes and the gaps between clusters mean nothing. Real embeddings are far more structured than random points, which is why search works at all.
 
 </CodeCollapse>
 
@@ -263,3 +275,11 @@ Code editors do the same over your codebase, so a question like "where is the to
 7. **Filters** enforce what the shopper won't bend on.
 
 No single layer answered the request. The system did.
+
+## Try it
+
+The words and meaning halves of everything above, on your device: the same model, shrunk to run in a browser, against 3,312 listings (one per name and color). Ask for something. Switch to **Agent** to add rules that must hold, or to **For you** to be recommended things without typing at all.
+
+<Demo />
+
+Things worth trying: ask for thumbholes with **Words**, then **Meaning**. Set a rule the request contradicts. Look at three unrelated things in **For you** and see what the average of them turns out to be.

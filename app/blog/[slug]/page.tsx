@@ -44,6 +44,10 @@ import { Embed } from "@/components/blog/search/Embed";
 import { Eval } from "@/components/blog/search/Eval";
 import { Fusion } from "@/components/blog/search/Fusion";
 import { Scale } from "@/components/blog/search/Scale";
+import { Words } from "@/components/blog/search/Words";
+import { Flow } from "@/components/blog/search/Flow";
+import { Rules } from "@/components/blog/search/Rules";
+import { Demo } from "@/components/blog/search/Demo";
 import type { Metadata } from "next";
 
 const mdxComponents = {
@@ -91,6 +95,10 @@ const mdxComponents = {
   Eval,
   Fusion,
   Scale,
+  Words,
+  Flow,
+  Rules,
+  Demo,
 };
 
 interface PageProps {
@@ -154,7 +162,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-jake max-w-none [--tw-prose-pre-code:var(--color-gray-900)]">
+        <div className="prose prose-jake max-w-none [--tw-prose-pre-code:var(--color-gray-900)] prose-pre:bg-[#f7f7f7]">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
@@ -166,7 +174,7 @@ export default async function BlogPost({ params }: PageProps) {
                   [
                     rehypePrettyCode,
                     {
-                      theme: "github-light",
+                      theme: "github-light-high-contrast",
                       keepBackground: false,
                       // unlabeled fences would otherwise get dark-theme text on our light block
                       defaultLang: { block: "plaintext" },
