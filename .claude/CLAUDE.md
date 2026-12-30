@@ -30,6 +30,19 @@ Narrowed from the Vercel react-best-practices skill to what has actually bitten 
 - **`rerender-no-inline-components`** — don't define components inside other components.
 - **`bundle-analyzable-paths`** — keep imports statically analyzable. Don't dynamically construct module paths.
 
+## Interactive figures in blog posts
+
+Working examples in `components/blog/search/`.
+
+- **The reader causes the motion.** Nothing moves until they press or drag. Stage controls: `Steps.tsx`, below the picture.
+- **Nothing runs off screen or at rest.** An animation loop stops when it reaches its target and is gated on `useVisible` (`use.ts`).
+- **Animate `transform` and `opacity`**, not `left`/`width`/`top`. Canvas is for thousands of elements; it needs a backing store twice its CSS width and a redraw if it is ever resized.
+- **Never trap scrolling.** `touch-none` goes on a small drag handle, never a full-width surface. Capture the pointer on drag.
+- **Nothing shifts** when a control is used: fixed or reserved heights.
+- **Readable without good eyes or a mouse:** small text `gray-600` or darker, no SVG text under 11px at 390px wide, keyboard control for drags, a text equivalent for any picture that carries a result, `motion-reduce` honored.
+- **Touch targets** are 44px tall with `touch-manipulation`. Images load lazily.
+- **Check in a browser** at 390px and 1280px before calling it done: swipe across each figure, and confirm the page is idle before the first interaction.
+
 ## No speculative docs
 
 Don't write `HANDOFF_NOTES.md`-style scratch markdown at root or anywhere else. If a workspace genuinely needs orientation, add it to that workspace's leaf README. The root `CLAUDE.md` is the one place for cross-workspace orientation.

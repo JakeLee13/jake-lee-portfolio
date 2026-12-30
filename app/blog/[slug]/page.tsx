@@ -35,6 +35,11 @@ import { ActionRoutingFlow } from "@/components/blog/revradar/ActionRoutingFlow"
 import { RagPipeline } from "@/components/blog/revradar/RagPipeline";
 import { TimelineLanes } from "@/components/blog/revradar/TimelineLanes";
 import { ScoringBreakdown } from "@/components/blog/revradar/ScoringBreakdown";
+import { Results, Flood, SunCheck, Recommendations } from "@/components/blog/search/Results";
+import { LivingMap } from "@/components/blog/search/LivingMap";
+import { Cosine } from "@/components/blog/search/Cosine";
+import { Fusion } from "@/components/blog/search/Fusion";
+import { Scale } from "@/components/blog/search/Scale";
 import type { Metadata } from "next";
 
 const mdxComponents = {
@@ -71,6 +76,14 @@ const mdxComponents = {
   RagPipeline,
   TimelineLanes,
   ScoringBreakdown,
+  Results,
+  Flood,
+  SunCheck,
+  Recommendations,
+  LivingMap,
+  Cosine,
+  Fusion,
+  Scale,
 };
 
 interface PageProps {
@@ -106,6 +119,7 @@ export default async function BlogPost({ params }: PageProps) {
               year: "numeric",
               month: "long",
               day: "numeric",
+              timeZone: "UTC",
             })}
           </p>
           <h1 className="text-h1-post font-semibold text-gray-900 leading-tight">
