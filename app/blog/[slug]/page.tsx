@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -99,37 +98,34 @@ export default async function BlogPost({ params }: PageProps) {
   if (!post) notFound();
 
   return (
-    <div className="max-w-2xl min-[1220px]:max-w-[60rem] min-[1220px]:pr-[18rem] mx-auto px-6 py-12">
-      <Link
-        href="/blog"
-        className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white underline text-sm mb-8 inline-block"
-      >
-        &larr; Blog
-      </Link>
-
+    <div className="max-w-prose min-[1220px]:max-w-wide min-[1220px]:px-[18rem] mx-auto px-6 pt-24 pb-32">
       <article>
-        <header className="mb-10">
-          <p className="text-sm text-gray-500 dark:text-gray-500 mb-2">
+        <header className="mb-16">
+          <p className="text-eyebrow font-mono uppercase text-gray-500 mb-3">
             {new Date(post.date).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
           </p>
-          <h1 className="text-3xl font-bold text-black dark:text-white leading-tight">
+          <h1 className="text-h1-post font-semibold text-gray-900 leading-tight">
             {post.title}
           </h1>
+          <hr className="border-dashed border-gray-300 mt-10" />
         </header>
 
         {post.headings.length >= 3 && (
-          <nav className="mb-10 space-y-1">
+          <nav className="mb-10 border-l border-gray-200 pl-4 space-y-1">
+            <p className="text-eyebrow font-mono uppercase text-gray-400 mb-2">
+              On this page
+            </p>
             {post.headings
               .filter((h) => h.level === 2)
               .map((h) => (
                 <a
                   key={h.slug}
                   href={`#${h.slug}`}
-                  className="block font-mono text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors leading-relaxed"
+                  className="block text-sm text-gray-500 hover:text-gray-900 transition-colors leading-relaxed"
                 >
                   {h.text}
                 </a>
@@ -137,7 +133,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-gray dark:prose-invert max-w-none">
+        <div className="prose prose-jake max-w-none">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
@@ -149,11 +145,8 @@ export default async function BlogPost({ params }: PageProps) {
                   [
                     rehypePrettyCode,
                     {
-                      theme: {
-                        dark: "github-dark",
-                        light: "github-light",
-                      },
-                      keepBackground: true,
+                      theme: "github-light",
+                      keepBackground: false,
                     },
                   ],
                 ],
