@@ -5,41 +5,30 @@ export default function Blog() {
   const posts = getAllPosts();
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-12">
-      <Link
-        href="/"
-        className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white underline text-sm mb-8 inline-block"
-      >
-        &larr; Back
-      </Link>
-
-      <h1 className="text-3xl font-bold mb-8 text-black dark:text-white">
-        Blog
+    <div className="max-w-content mx-auto px-6 pt-24 pb-24">
+      <h1 className="text-h1 font-semibold text-gray-900 mb-8">
+        Blog/Side Projects
       </h1>
 
       {posts.length === 0 ? (
-        <p className="text-gray-600 dark:text-gray-400">Coming soon...</p>
+        <p className="text-sm text-gray-500">Coming soon...</p>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="border-t border-gray-200 divide-y divide-gray-200">
           {posts.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="group block"
-            >
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="group block py-6">
               <article>
-                <p className="text-sm text-gray-500 dark:text-gray-500 mb-1">
+                <p className="text-eyebrow font-mono uppercase text-gray-500 mb-1.5">
                   {new Date(post.date).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
                   })}
                 </p>
-                <h2 className="text-lg font-medium text-black dark:text-white group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
+                <h2 className="text-lg font-medium text-gray-900 group-hover:text-gray-600 transition-colors">
                   {post.title}
                 </h2>
                 {post.description && (
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+                  <p className="text-sm text-gray-600 mt-1 leading-relaxed">
                     {post.description}
                   </p>
                 )}

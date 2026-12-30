@@ -2,14 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  :root {
+    /* Neutral ramp — the only ramp. Product-minimal register (Lightfield/Geist/shadcn).
+       Names match Tailwind v4 @theme conventions so a later upgrade is a rename, not a rewrite. */
+    --color-gray-50: #fafafa;
+    --color-gray-100: #f2f2f2;
+    --color-gray-200: #eaeaea;
+    --color-gray-300: #dcdcdc;
+    --color-gray-400: #737373;
+    --color-gray-500: #6b6b6b;
+    --color-gray-600: #666666;
+    --color-gray-700: #4d4d4d;
+    --color-gray-800: #333333;
+    --color-gray-900: #000000;
+    --color-gray-950: #0a0a0a;
+
+    /* Surfaces */
+    --color-surface-page: #fdfdfc;
+    --color-surface-raised: #ffffff;
+    --color-surface-sunken: var(--color-gray-100);
+
+    /* Accent — one slot */
+    --color-accent: #0060df;
+    --color-accent-hover: #004cb3;
+    --color-accent-subtle: #ebf3ff;
+
+    /* Radii */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    /* Type scale — size / line-height / letter-spacing per role */
+    --text-xs: 12px;
+    --text-xs--line-height: 18px;
+    --text-sm: 13px;
+    --text-sm--line-height: 20px;
+    --text-sm--letter-spacing: -0.005em;
+    --text-base: 15px;
+    --text-base--line-height: 26px;
+    --text-base--letter-spacing: -0.011em;
+    --text-lg: 17px;
+    --text-lg--line-height: 28px;
+    --text-lg--letter-spacing: -0.014em;
+    --text-h3: 18px;
+    --text-h3--line-height: 26px;
+    --text-h3--letter-spacing: -0.016em;
+    --text-h2: 22px;
+    --text-h2--line-height: 30px;
+    --text-h2--letter-spacing: -0.019em;
+    --text-h1: 30px;
+    --text-h1--line-height: 36px;
+    --text-h1--letter-spacing: -0.025em;
+    --text-h1-post: 34px;
+    --text-h1-post--line-height: 40px;
+    --text-h1-post--letter-spacing: -0.028em;
+    --text-eyebrow: 11px;
+    --text-eyebrow--line-height: 16px;
+    --text-eyebrow--letter-spacing: 0.08em;
+
+    /* Content widths */
+    --width-prose: 42rem;
+    --width-content: 48rem;
+    /* Post-page stage width at >=1220px: prose (42rem) + a symmetric 18rem
+       gutter on each side. The right gutter is load-bearing (SideNote.tsx's
+       -mr-[18rem] float pulls into it); the left is a matching blank margin
+       so the reading column ends up visually centered instead of shifted
+       left by the reserved rail space. 42 + 18 + 18 = 78rem. */
+    --width-wide: 78rem;
+  }
+
+  html {
+    color-scheme: only light;
+  }
+
+  body {
+    background: var(--color-surface-page);
+    color: var(--color-gray-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent-subtle);
+    color: var(--color-gray-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gray-950);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
 }
 
-/* rehype-pretty-code styles */
+/* rehype-pretty-code styles. keepBackground: false + a single theme means
+   Shiki emits inline `color` per-span and no background — the block
+   surface comes from --color-surface-sunken here instead. */
 [data-rehype-pretty-code-figure] pre {
-  @apply overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 py-4 text-sm leading-relaxed;
+  @apply overflow-x-auto rounded-lg border border-gray-200 py-4 text-sm leading-relaxed;
+  background-color: var(--color-surface-sunken);
 }
 
 [data-rehype-pretty-code-figure] code {
@@ -23,31 +115,5 @@ body {
 
 /* Inline code (not inside pre blocks) */
 :not(pre) > code {
-  @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono dark:bg-gray-800;
-}
-
-/* Override prose inline code backtick styling */
-.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::before,
-.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::after {
-  content: "" !important;
-}
-
-/* Dual-theme syntax highlighting: apply light colors by default */
-[data-rehype-pretty-code-figure] span {
-  color: var(--shiki-light);
-}
-
-[data-rehype-pretty-code-figure] pre {
-  background-color: var(--shiki-light-bg, #fff);
-}
-
-/* Switch to dark colors in dark mode */
-@media (prefers-color-scheme: dark) {
-  [data-rehype-pretty-code-figure] span {
-    color: var(--shiki-dark);
-  }
-
-  [data-rehype-pretty-code-figure] pre {
-    background-color: var(--shiki-dark-bg, #24292e);
-  }
+  @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono;
 }
