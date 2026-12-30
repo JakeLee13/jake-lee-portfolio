@@ -1,7 +1,7 @@
 ---
 title: "Semantic Search: Finding the Sweatshirt"
 date: "2026-07-14"
-description: "One messy shopping request, one real catalog, and every layer it takes to answer it: meaning, better text, keywords, photos and filters."
+description: "How computers find things by meaning, built from first principles on a real catalog: for a shopper, a shopping agent, or what you just browsed."
 ---
 
 Say you're buying your girlfriend something from Vuori. Instead of scrolling for what you think she wants, you try the chatbot and type what you remember her describing:
@@ -10,11 +10,11 @@ Say you're buying your girlfriend something from Vuori. Instead of scrolling for
 
 You can picture almost exactly what she means. A search box usually can't.
 
-This post follows that one request through every layer of a real search system, on the real catalog: 3,948 listings, scraped in December 2026. Here they all are in a heap. Arrange them by what their descriptions *mean*, then drop the request in.
+Under that box is one problem: **find the things closest in meaning to something.** The something doesn't have to be typed. An agent shopping on your behalf asks for it, and a store can infer it from what you looked at.
 
-<LivingMap />
+<Doors />
 
-Nobody labelled those neighborhoods. By the end you'll know how they appear, why the first answer is still wrong, and what it takes to fix it.
+This post builds that engine from the ground up on a real catalog, 3,948 listings scraped in December 2026, following her request the whole way.
 
 ## Count the words
 
@@ -65,16 +65,26 @@ That one line is the search engine. GPUs are machines built to do it very fast.
 
 ## Let a model place the points
 
-We can't hand-place thousands of products across fit, fabric, occasion, color and everything that has no clean name. An embedding model learns to do it: shown millions of pairs of similar text, it pulls matches together and pushes non-matches apart until the space organizes itself.
+We can't hand-place thousands of products across fit, fabric, occasion, color and everything that has no clean name. An embedding model learns to do it: shown millions of pairs of similar text, it pulls matches together and pushes non-matches apart. It never learns what a hoodie is. It learns which texts should end up near each other.
+
+Here is one product going through it:
+
+<Embed />
+
+Do that once for every product, and keep the results. This is the whole catalog, arranged by what the descriptions *mean*:
+
+<LivingMap />
+
+Nobody labelled those neighborhoods. A request now takes the same route as a product, so it lands in the same space, and the search is the dot product from before:
 
 ```python
-model = SentenceTransformer("BAAI/bge-base-en-v1.5")
+model = SentenceTransformer("BAAI/bge-small-en-v1.5")
 
 texts = [f"{p['name']} — {p['description']}" for p in products]
-catalog = model.encode(texts, normalize_embeddings=True)      # (3948, 768)
+catalog = model.encode(texts, normalize_embeddings=True)      # (3948, 384), computed once
 
 prefix = "Represent this sentence for searching relevant passages: "
-q = model.encode(prefix + query, normalize_embeddings=True)
+q = model.encode(prefix + query, normalize_embeddings=True)   # (384,), every request
 
 scores = catalog @ q
 ```
@@ -95,7 +105,7 @@ Technically correct, useless to a shopper. From here on, each style gets one slo
 
 ### Second failure: nothing is cropped
 
-Look at the tags under the results. She asked for *cropped*. The women's Sedona Pullover Hoodie is described as oversized **and** cropped, and meaning-only search ranks it 10th. One detail in a long request gets averaged into the general vibe of "cozy sweatshirt."
+Look at the tags under the results. She asked for *cropped*. The women's Sedona Pullover Hoodie is described as oversized **and** cropped, and meaning-only search ranks it 15th. One detail in a long request gets averaged into the general vibe of "cozy sweatshirt."
 
 ## Give the model better text
 
@@ -110,7 +120,7 @@ def chunk(p):
 
 <Results stage="rich" />
 
-Honestly: mixed. The color and fit information is now in there, but a jacket and a sweatpant also slipped into the top five, because "relaxed, brushed, cozy" describes them just as well. The Sedona moves from 10th to 9th. More text is more signal and more noise.
+Honestly: mixed. The color and fit information is now in there, but two dark hoodies and a *fitted* one are in the top five, because "relaxed, brushed, cozy" describes them just as well. The Sedona moves from 15th to 14th. More text is more signal and more noise.
 
 ## Bring keywords back
 
@@ -133,7 +143,7 @@ A product near the top of both lists beats one that tops a single list.
 
 <Results stage="hybrid" />
 
-The Sedona jumps to 2nd, although keywords alone had it 11th. Being decent in both lists beats being good in one. There is a price: a dark hoodie and a *fitted* one now make the top five. Fusion weighs both lists equally, so a noisy keyword list costs you something.
+The Sedona jumps from 14th to 7th, although keywords alone had it 11th. Being decent in both lists beats being good in one. There is a price: the *fitted* hoodie is now first. Fusion weighs both lists equally, so a noisy keyword list costs you something.
 
 Fusion also can't find what neither list ranked. Ask for sun protection, and check which results actually list UPF:
 
@@ -157,7 +167,7 @@ That is a third ranked list, and fusion doesn't care how many there are.
 
 <Results stage="images" />
 
-The Sedona holds 2nd, and the fitted hoodie and the dark one drop out. The photos on their own also rank it 2nd, without reading a word: a crop is obvious to look at and easy to lose in a paragraph.
+The Sedona reaches 2nd. The photos on their own also rank it 2nd, without reading a word: a crop is obvious to look at and easy to lose in a paragraph.
 
 Play with the three signals. Turn one to zero and see what it was contributing.
 
@@ -165,7 +175,7 @@ Play with the three signals. Turn one to zero and see what it was contributing.
 
 ## Some requests are rules
 
-"Lighter color" influences the ranking. It doesn't *enforce* anything: meaning-only search put a black hoodie in the top five. The combined list happens to be all light already, but luck isn't a guarantee. Rules belong in a filter:
+"Lighter color" influences the ranking. It doesn't *enforce* anything: even with meaning, keywords and photos combined, third place is a hoodie in Cherry Noir. Rules belong in a filter:
 
 ```sql
 SELECT name, color, 1 - (embedding <=> $1) AS score
@@ -197,7 +207,7 @@ So large systems give up a little accuracy to skip most of the catalog:
 
 For a catalog this size, pgvector with HNSW is plenty.
 
-<CodeCollapse label="Show the rabbit hole: why 768 dimensions is strange">
+<CodeCollapse label="Show the rabbit hole: why hundreds of dimensions are strange">
 
 As dimensions grow, random points drift toward being the same distance from each other. Take 500 random points and divide each one's nearest distance by its farthest:
 
@@ -207,7 +217,7 @@ As dimensions grow, random points drift toward being the same distance from each
 | 10 | 0.28 |
 | 50 | 0.59 |
 | 100 | 0.69 |
-| 768 | 0.87 |
+| 384 | 0.83 |
 
 This is why tree indexes that split space by distance stop working, and why the map at the top (t-SNE) only tries to keep *neighbors* together. Its axes and the gaps between clusters mean nothing. Real embeddings are far more structured than random points, which is why search works at all.
 
@@ -226,8 +236,8 @@ Code editors do the same over your codebase, so a question like "where is the to
 1. **Meaning** got from a hip pack to sweatshirts.
 2. **One slot per style** made the list usable.
 3. **Better text** added facts and some noise.
-4. **Keywords** lifted the cropped hoodie from 9th to 2nd.
-5. **Photos** saw the crop and cleared out two misses.
+4. **Keywords** lifted the cropped hoodie from 14th to 7th.
+5. **Photos** saw the crop and took it to 2nd.
 6. **Filters** enforce what the shopper won't bend on.
 
 No single layer answered the request. The system did.

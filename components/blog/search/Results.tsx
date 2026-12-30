@@ -25,7 +25,7 @@ const MOVE: Record<string, string> = {
 const SHOWN = 5;
 const style = (c: Card) => c.name.replace(/\s*2\.0$/, "");
 
-function Product({ card }: { card: Card }) {
+export function Product({ card }: { card: Card }) {
   const facts = [card.oversized && "oversized", card.cropped && "cropped", card.light && "light"].filter(Boolean);
   return (
     <>

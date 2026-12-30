@@ -38,6 +38,8 @@ import { ScoringBreakdown } from "@/components/blog/revradar/ScoringBreakdown";
 import { Results, Flood, SunCheck, Recommendations } from "@/components/blog/search/Results";
 import { LivingMap } from "@/components/blog/search/LivingMap";
 import { Cosine } from "@/components/blog/search/Cosine";
+import { Doors } from "@/components/blog/search/Doors";
+import { Embed } from "@/components/blog/search/Embed";
 import { Fusion } from "@/components/blog/search/Fusion";
 import { Scale } from "@/components/blog/search/Scale";
 import type { Metadata } from "next";
@@ -82,6 +84,8 @@ const mdxComponents = {
   Recommendations,
   LivingMap,
   Cosine,
+  Doors,
+  Embed,
   Fusion,
   Scale,
 };

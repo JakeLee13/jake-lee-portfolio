@@ -23,7 +23,7 @@ export function Scale() {
   const [i, setI] = useState(0);
   const { n, label, note } = STEPS[i];
   const ms = n * 0.0002; // the post's working figure: about 200 ms per million vectors
-  const float = n * 768 * 4;
+  const float = n * 384 * 4;
   const dots = 40 + i * 190;
 
   return (
@@ -48,7 +48,7 @@ export function Scale() {
           ["Products", label],
           ["Flat scan, per query", ms < 1000 ? `${ms < 10 ? ms.toFixed(1) : ms.toFixed(0)} ms` : `${(ms / 1000).toFixed(0)} s`],
           ["Raw vectors", bytes(float)],
-          ["Compressed (96 B each)", bytes(n * 96)],
+          ["Compressed (48 B each)", bytes(n * 48)],
         ].map(([k, v]) => (
           <div key={k}>
             <p className="text-2xl font-light tabular-nums">{v}</p>
