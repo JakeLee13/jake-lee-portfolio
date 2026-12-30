@@ -1,42 +1,39 @@
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
+import { postTitle } from "@/components/postTitle";
 
 export default function Blog() {
   const posts = getAllPosts();
 
   return (
-    <div className="max-w-content mx-auto px-6 pt-24 pb-24">
-      <h1 className="text-h1 font-semibold text-gray-900 mb-8">
-        Blog/Side Projects
-      </h1>
+    <div className="mx-auto max-w-prose px-7 pb-32 pt-32">
+      <h1 className="sr-only">Blog</h1>
 
       {posts.length === 0 ? (
         <p className="text-sm text-gray-500">Coming soon...</p>
       ) : (
-        <div className="border-t border-gray-200 divide-y divide-gray-200">
-          {posts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="group block py-6">
-              <article>
-                <p className="text-eyebrow font-mono uppercase text-gray-500 mb-1.5">
-                  {new Date(post.date).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                    timeZone: "UTC",
-                  })}
-                </p>
-                <h2 className="text-lg font-medium text-gray-900 group-hover:text-gray-600 transition-colors">
-                  {post.title}
-                </h2>
-                {post.description && (
-                  <p className="text-sm text-gray-600 mt-1 leading-relaxed">
-                    {post.description}
+        <ul className="space-y-12">
+          {posts.map((post) => {
+            const { title, draft } = postTitle(post.title);
+            return (
+              <li key={post.slug}>
+                <Link href={`/blog/${post.slug}`} className="group block">
+                  <h2
+                    data-grain-title
+                    className="text-[22px] leading-snug tracking-tight text-gray-900 transition-colors group-hover:text-[#0071f6]"
+                  >
+                    {title}
+                  </h2>
+                  <p className="mt-1.5 font-mono text-xs text-gray-500">
+                    {new Date(post.date).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}
+                    {draft && " · in progress"}
                   </p>
-                )}
-              </article>
-            </Link>
-          ))}
-        </div>
+                  {post.description && <p className="mt-2 text-sm leading-relaxed text-gray-600">{post.description}</p>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

@@ -48,6 +48,7 @@ import { Words } from "@/components/blog/search/Words";
 import { Flow } from "@/components/blog/search/Flow";
 import { Rules } from "@/components/blog/search/Rules";
 import { Demo } from "@/components/blog/search/Demo";
+import { postTitle } from "@/components/postTitle";
 import type { Metadata } from "next";
 
 const mdxComponents = {
@@ -115,7 +116,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) return {};
 
   return {
-    title: `${post.title} — Jacob Lee`,
+    title: `${postTitle(post.title).title} — Jacob Lee`,
     description: post.description,
   };
 }
@@ -125,41 +126,49 @@ export default async function BlogPost({ params }: PageProps) {
   const post = getPost(slug);
   if (!post) notFound();
 
+  const { title, draft } = postTitle(post.title);
+  const sections = post.headings.filter((h) => h.level === 2);
+  const contents = sections.map((h) => (
+    <a
+      key={h.slug}
+      href={`#${h.slug}`}
+      className="block py-0.5 text-sm leading-snug text-gray-500 transition-colors hover:text-[#0071f6]"
+    >
+      {h.text}
+    </a>
+  ));
+
   return (
-    <div className="max-w-prose min-[1220px]:max-w-wide min-[1220px]:px-[18rem] mx-auto px-6 pt-24 pb-32">
-      <article>
-        <header className="mb-16">
-          <p className="text-eyebrow font-mono uppercase text-gray-500 mb-3">
+    <div className="max-w-prose min-[1220px]:max-w-wide min-[1220px]:px-[18rem] mx-auto px-7 pt-32 pb-32">
+      <article className="relative">
+        <header className="mb-14">
+          <p className="mb-4 font-mono text-xs text-gray-500">
             {new Date(post.date).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",
               timeZone: "UTC",
             })}
+            {draft && " · in progress"}
           </p>
-          <h1 className="text-h1-post font-semibold text-gray-900 leading-tight">
-            {post.title}
+          <h1 data-grain-title className="text-[34px] sm:text-[44px] font-semibold leading-[1.1] tracking-[-0.032em] text-gray-900">
+            {title}
           </h1>
-          <hr className="border-dashed border-gray-300 mt-10" />
         </header>
 
-        {post.headings.length >= 3 && (
-          <nav className="mb-10 border-l border-gray-200 pl-4 space-y-1">
-            <p className="text-eyebrow font-mono uppercase text-gray-400 mb-2">
-              On this page
-            </p>
-            {post.headings
-              .filter((h) => h.level === 2)
-              .map((h) => (
-                <a
-                  key={h.slug}
-                  href={`#${h.slug}`}
-                  className="block text-sm text-gray-500 hover:text-gray-900 transition-colors leading-relaxed"
-                >
-                  {h.text}
-                </a>
-              ))}
-          </nav>
+        {sections.length >= 3 && (
+          <>
+            {/* wide screens: the contents wait in the margin and follow you down */}
+            <aside className="absolute bottom-0 top-0 -left-[16rem] hidden w-[13rem] min-[1220px]:block">
+              <nav aria-label="On this page" className="sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto">
+                {contents}
+              </nav>
+            </aside>
+            <details className="mb-12 min-[1220px]:hidden">
+              <summary className="cursor-pointer font-mono text-xs text-gray-500 hover:text-[#0071f6]">On this page</summary>
+              <nav className="mt-3">{contents}</nav>
+            </details>
+          </>
         )}
 
         <div className="prose prose-jake max-w-none [--tw-prose-pre-code:var(--color-gray-900)] prose-pre:bg-[#f7f7f7]">
