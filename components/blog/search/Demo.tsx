@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import data from "@/lib/semantic-search/data.json";
-import { Steps } from "./Steps";
+import { Steps } from "../fig/Steps";
 import { Strip } from "./Strip";
 import {
   PREFIX, allowed, byMeaning, byWords, fuse, loadCatalog, ranked, taste, thumb,

@@ -19,6 +19,14 @@ export interface BlogPost {
   headings: Heading[];
 }
 
+// `draft: true` in a post's frontmatter hides it: not listed, not built, its URL is not found.
+function readPost(slug: string) {
+  const filePath = path.join(BLOG_DIR, `${slug}.mdx`);
+  if (!fs.existsSync(filePath)) return null;
+  const file = matter(fs.readFileSync(filePath, "utf-8"));
+  return file.data.draft ? null : file;
+}
+
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -63,12 +71,8 @@ export interface BlogMeta {
 }
 
 export function getAllPosts(): BlogMeta[] {
-  const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".mdx"));
-
-  const posts = files.map((filename) => {
-    const slug = filename.replace(/\.mdx$/, "");
-    const raw = fs.readFileSync(path.join(BLOG_DIR, filename), "utf-8");
-    const { data } = matter(raw);
+  const posts = getAllSlugs().map((slug) => {
+    const { data } = readPost(slug)!;
 
     return {
       slug,
@@ -84,11 +88,9 @@ export function getAllPosts(): BlogMeta[] {
 }
 
 export function getPost(slug: string): BlogPost | null {
-  const filePath = path.join(BLOG_DIR, `${slug}.mdx`);
-  if (!fs.existsSync(filePath)) return null;
-
-  const raw = fs.readFileSync(filePath, "utf-8");
-  const { data, content } = matter(raw);
+  const file = readPost(slug);
+  if (!file) return null;
+  const { data, content } = file;
 
   return {
     slug,
@@ -104,5 +106,6 @@ export function getAllSlugs(): string[] {
   return fs
     .readdirSync(BLOG_DIR)
     .filter((f) => f.endsWith(".mdx"))
-    .map((f) => f.replace(/\.mdx$/, ""));
+    .map((f) => f.replace(/\.mdx$/, ""))
+    .filter((slug) => readPost(slug));
 }
