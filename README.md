@@ -1,6 +1,6 @@
 # Jake Lee — portfolio
 
-Personal site (Next.js 15 + MDX blog) at [jakeglee.com] (or wherever it deploys). Source for the deployed pages plus the research workspace that feeds the blog. See [CLAUDE.md](CLAUDE.md) for the four-workspace map and where to do which kind of work.
+Personal site (Next.js 15 + MDX blog) at <https://jake-lee-portfolio.vercel.app>. Source for the deployed pages plus the research workspace that feeds the blog. See [CLAUDE.md](CLAUDE.md) for the four-workspace map and where to do which kind of work.
 
 ## Run
 
