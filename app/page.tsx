@@ -1,66 +1,41 @@
-import { FaGithub, FaLinkedin, FaXTwitter, FaEnvelope } from "react-icons/fa6";
+import GrainHome from "@/components/home/GrainHome";
+import type { PanelLine, Panels } from "@/components/home/engine";
+import { getAllPosts } from "@/lib/blog";
 
-const links = [
-  {
-    href: "mailto:jacob.g.lee13@gmail.com",
-    icon: FaEnvelope,
-    label: "jacob.g.lee13@gmail.com",
-  },
-  {
-    href: "https://x.com/jakelee_13",
-    icon: FaXTwitter,
-    label: "@jakelee_13",
-    external: true,
-  },
-  {
-    href: "https://www.linkedin.com/in/jake-lee-219a3a220/",
-    icon: FaLinkedin,
-    label: "jake-lee",
-    external: true,
-  },
-  {
-    href: "https://github.com/JakeLee13",
-    icon: FaGithub,
-    label: "JakeLee13",
-    external: true,
-  },
-];
+const title = (s: string, h?: string): PanelLine => ({ s, h, c: "t" });
+const small = (s: string): PanelLine => ({ s, c: "s" });
+
+const month = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export default function Home() {
-  return (
-    <div className="max-w-prose mx-auto px-6 pt-24 pb-24">
-      <h1 className="text-h1 font-semibold text-gray-900 mb-6">Jake Lee</h1>
+  const posts = [...getAllPosts()].sort((a, b) => b.date.localeCompare(a.date));
 
-      <p className="text-base text-gray-600 leading-relaxed mb-8">
-        Interested in lots of data things. Based out of Salt Lake City. Working at{" "}
-        <a
-          href="https://redo.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-gray-900 border-b border-gray-300 hover:border-accent hover:text-accent-hover transition-colors"
-        >
-          Redo
-        </a>
-        .
-      </p>
+  const panels: Panels = {
+    jake: [
+      title("Interested in lots of data things."),
+      title("Based out of Salt Lake City."),
+      title("Working at Redo.", "https://redo.com"),
+      title("jacob.g.lee13@gmail.com", "mailto:jacob.g.lee13@gmail.com"),
+      title("LinkedIn  jake-lee", "https://www.linkedin.com/in/jake-lee-219a3a220/"),
+      title("GitHub  JakeLee13", "https://github.com/JakeLee13"),
+    ],
+    blog: posts.flatMap((p) => {
+      const draft = /\s*\[In Progress\]/i;
+      return [
+        title(p.title.replace(draft, ""), `/blog/${p.slug}`),
+        small(month(p.date) + (draft.test(p.title) ? " · in progress" : "")),
+      ];
+    }),
+    work: [
+      title("Wasatch Weather"),
+      small("day reports for the lines you ski"),
+      title("Semantic search"),
+      small("search by meaning, built from scratch"),
+      title("This page"),
+      small("five visuals, one set of grains"),
+    ],
+  };
 
-      <hr className="border-dashed border-gray-300 my-10" />
-
-      <div className="flex flex-col gap-3">
-        {links.map(({ href, icon: Icon, label, external }) => (
-          <a
-            key={href}
-            href={href}
-            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="flex items-center gap-2 group w-fit"
-          >
-            <Icon className="w-4 h-4 flex-shrink-0 text-gray-400 group-hover:text-gray-900 transition-colors" />
-            <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
-              {label}
-            </span>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
+  return <GrainHome panels={panels} />;
 }

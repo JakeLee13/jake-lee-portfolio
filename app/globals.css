@@ -10,16 +10,16 @@
     --color-gray-100: #f2f2f2;
     --color-gray-200: #eaeaea;
     --color-gray-300: #dcdcdc;
-    --color-gray-400: #a1a1a1;
-    --color-gray-500: #8f8f8f;
+    --color-gray-400: #737373;
+    --color-gray-500: #6b6b6b;
     --color-gray-600: #666666;
     --color-gray-700: #4d4d4d;
     --color-gray-800: #333333;
-    --color-gray-900: #171717;
+    --color-gray-900: #000000;
     --color-gray-950: #0a0a0a;
 
     /* Surfaces */
-    --color-surface-page: var(--color-gray-50);
+    --color-surface-page: #fdfdfc;
     --color-surface-raised: #ffffff;
     --color-surface-sunken: var(--color-gray-100);
 

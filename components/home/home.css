@@ -1,0 +1,28 @@
+.grain{position:fixed;inset:0;overflow:hidden;background:#fdfdfc;color:#000;font:14px/20px var(--font-geist-sans),system-ui,sans-serif}
+.grain canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.grain header,.grain footer{position:absolute;left:28px;right:28px;display:flex;justify-content:space-between;pointer-events:none;z-index:1}
+.grain header{top:28px}
+.grain footer{bottom:28px}
+.grain .hw{all:unset;cursor:pointer;pointer-events:auto;padding:8px 0;margin:-8px 0;opacity:0;transition:color .12s}
+.grain .hw:hover,.grain .hw.on{color:#0071f6}
+.grain .hw:focus-visible{outline:1px solid #0071f6;outline-offset:4px;opacity:1}
+.grain [data-panel]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 56px);z-index:1;pointer-events:none}
+.grain .ln{display:block;opacity:0;width:fit-content;line-height:1.35}
+.grain .ln.t{font-size:20px;margin-top:22px}
+.grain .ln.s{font:12px var(--font-geist-mono),ui-monospace,monospace;color:#666;margin-top:3px}
+.grain .ln.t:first-child{margin-top:0}
+.grain a.ln:hover{color:#0071f6;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.grain nav{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);white-space:nowrap}
+.grain nav button{all:unset;display:inline-block;width:18px;height:14px;cursor:pointer;background:linear-gradient(#d4d4d0,#d4d4d0) center/12px 1px no-repeat}
+.grain nav button.on{background-image:linear-gradient(#000,#000)}
+.grain nav button:focus-visible{outline:1px solid #0071f6}
+.grain .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grain.nogl{overflow:auto}
+.grain.nogl canvas,.grain.nogl nav{display:none}
+.grain.nogl .hw{opacity:1}
+.grain.nogl .plain{position:static;clip:auto;width:auto;height:auto;margin:96px 28px}
+.grain.nogl .plain ul{margin:0 0 24px}
+@media (max-width:520px){
+  .grain .ln.t{font-size:17px;margin-top:16px}
+  .grain nav button{width:14px;background-size:9px 1px}
+}
