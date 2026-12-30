@@ -23,8 +23,8 @@ export function Steps({
             aria-pressed={i === current}
             className={`min-h-11 flex-1 touch-manipulation border-t pt-1.5 text-left leading-tight ${
               i === current
-                ? "border-gray-900 text-gray-900"
-                : "border-gray-300 text-gray-600 hover:text-gray-900"
+                ? "border-[#000] text-[#000]"
+                : "border-gray-300 text-gray-600 hover:text-accent"
             }`}
           >
             {label}
@@ -35,7 +35,7 @@ export function Steps({
         <button
           type="button"
           onClick={() => onPick(action.to)}
-          className="min-h-11 touch-manipulation text-sm text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+          className="min-h-11 touch-manipulation text-sm text-[#000] underline decoration-gray-300 underline-offset-4 hover:text-accent hover:decoration-accent"
         >
           {action.label}
         </button>

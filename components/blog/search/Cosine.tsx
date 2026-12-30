@@ -36,15 +36,15 @@ export function Cosine() {
             const y = v[1] / l;
             return (
               <g key={name}>
-                <line x1={C} y1={C} x2={C + x * R} y2={C - y * R} stroke="#171717" />
+                <line x1={C} y1={C} x2={C + x * R} y2={C - y * R} stroke="#000" />
                 <text x={C + x * (R + 22)} y={C - y * (R + 22) + (i === 1 ? 14 : 0)} textAnchor="middle" fontSize="11" fill="#666">
                   {name}
                 </text>
               </g>
             );
           })}
-          <line x1={C} y1={C} x2={C + q[0] * R} y2={C - q[1] * R} stroke="#0060df" strokeWidth="2.5" />
-          <circle cx={C + q[0] * R} cy={C - q[1] * R} r="9" fill="#0060df" />
+          <line x1={C} y1={C} x2={C + q[0] * R} y2={C - q[1] * R} stroke="#0071f6" strokeWidth="2.5" />
+          <circle cx={C + q[0] * R} cy={C - q[1] * R} r="9" fill="#0071f6" />
         </svg>
           <button
             type="button"
@@ -83,7 +83,7 @@ export function Cosine() {
                     style={{
                       left: `${cos >= 0 ? 50 : 50 + cos * 50}%`,
                       width: `${Math.abs(cos) * 50}%`,
-                      background: cos > 0 ? "#0060df" : "#a1a1a1",
+                      background: cos > 0 ? "#0071f6" : "#a1a1a1",
                     }}
                   />
                 </div>

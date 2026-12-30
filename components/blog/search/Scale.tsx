@@ -41,7 +41,7 @@ export function Scale() {
         onChange={(e) => setI(+e.target.value)}
         aria-label="Catalog size"
         aria-valuetext={`${label} products`}
-        className="block h-11 w-full touch-manipulation accent-gray-900"
+        className="block h-11 w-full touch-manipulation accent-[#000]"
       />
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[

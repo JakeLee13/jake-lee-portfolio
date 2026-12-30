@@ -4,8 +4,8 @@ import { useState } from "react";
 import data from "@/lib/semantic-search/data.json";
 
 const SIGNALS = [
-  ["keyword", "Words", "#171717"],
-  ["text", "Meaning", "#0060df"],
+  ["keyword", "Words", "#000"],
+  ["text", "Meaning", "#0071f6"],
   ["image", "Photos", "#9dbdf0"],
 ] as const;
 const ROW = 72;
@@ -54,7 +54,7 @@ export function Fusion() {
                   <img src={row.card.img} alt="" loading="lazy" className="h-[60px] w-12 rounded object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-gray-900">{row.card.name}</p>
+                  <p className="truncate text-sm text-[#000]">{row.card.name}</p>
                   <p className="truncate font-mono text-[11px] sm:text-xs text-gray-600">
                     {SIGNALS.map(([, label], s) => `${label} ${row.ranks[s] ?? "–"}`).join(" · ")}
                   </p>
@@ -89,7 +89,7 @@ export function Fusion() {
               step="0.1"
               value={weights[s]}
               onChange={(e) => setWeights(weights.map((w, i) => (i === s ? +e.target.value : w)))}
-              className="block h-11 w-full touch-manipulation accent-gray-900"
+              className="block h-11 w-full touch-manipulation accent-[#000]"
             />
           </label>
         ))}

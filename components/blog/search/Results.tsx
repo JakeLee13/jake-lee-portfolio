@@ -33,7 +33,7 @@ function Product({ card }: { card: Card }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={card.img} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover rounded" />
       )}
-      <p className="mt-1 text-[11px] leading-[14px] h-[42px] sm:h-7 text-gray-900 line-clamp-3 sm:line-clamp-2">{card.name}</p>
+      <p className="mt-1 text-[11px] leading-[14px] h-[42px] sm:h-7 text-[#000] line-clamp-3 sm:line-clamp-2">{card.name}</p>
       <p className="text-[10px] leading-[14px] h-3.5 text-gray-600 line-clamp-1">{card.color}</p>
       <p className={`text-[10px] leading-[14px] h-[42px] ${card.cropped ? "text-accent" : "text-gray-600"}`}>
         {facts.map((f) => (
@@ -155,7 +155,7 @@ export function SunCheck() {
                   loading="lazy"
                   alt={`${c.name}${r.hit[i] ? ", lists UPF" : ""}`}
                   title={c.name}
-                  className={`aspect-[4/5] w-full object-cover rounded ${r.hit[i] ? "ring-2 ring-accent" : "opacity-30"}`}
+                  className={`aspect-[4/5] w-full object-cover rounded ${r.hit[i] ? "ring-2 ring-[#0071f6]" : "opacity-30"}`}
                 />
               ) : null
             )}

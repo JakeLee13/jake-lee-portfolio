@@ -8,7 +8,7 @@ import { ease, reducedMotion, useVisible } from "./use";
 const W = 1344;
 const H = 960;
 const PAD = 40;
-const BLUE = "#0060df";
+const BLUE = "#0071f6";
 const { query, cell, cols } = data.map;
 const points = data.map.points as [x: number, y: number, group: string, near: number][];
 
