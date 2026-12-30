@@ -175,6 +175,9 @@ export default {
               borderLeftWidth: "1px",
               paddingLeft: "1.25em",
             },
+            // Posts type their own quote marks; drop the preset's extra pair.
+            "blockquote p:first-of-type::before": { content: "none" },
+            "blockquote p:last-of-type::after": { content: "none" },
 
             "code::before": { content: "none" },
             "code::after": { content: "none" },
