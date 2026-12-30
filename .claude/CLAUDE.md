@@ -4,7 +4,7 @@ This file is for agent behavior rules in the Next.js portion of the repo (`app/`
 
 ## Server vs client components
 
-Server Components by default. `"use client"` ONLY when the component uses browser APIs, hooks, or event handlers. Server today: `app/page.tsx`, `app/layout.tsx`, `app/blog/[slug]/page.tsx`, `app/blog/page.tsx`. Client today: `components/GraphBlob.tsx` (Three.js), `components/blog/ComputeIndexTracker.tsx` (SWR). Don't add new client components casually — check whether the work can be done on the server first.
+Server Components by default. `"use client"` ONLY when the component uses browser APIs, hooks, or event handlers. Server today: `app/page.tsx`, `app/layout.tsx`, `app/blog/[slug]/page.tsx`, `app/blog/page.tsx`. Client today: `components/blog/ComputeIndexTracker.tsx` (SWR). Don't add new client components casually — check whether the work can be done on the server first.
 
 ## Blog component lifecycle
 
@@ -12,7 +12,7 @@ A `components/blog/Foo.tsx` is alive only if at least one `content/blog/*.mdx` r
 
 ## Citing sources
 
-Blog posts cite primary sources via `<SourceNote tier="...">`. Tiers: `primary` (peer-reviewed paper, official doc), `analyst` (research firm note), `speaker` (named individual on record), `derived` (community post / forum / forecast). Working pattern: `content/blog/compute-trades.mdx`. Same vocabulary in `botec/notes/anchors.md`.
+Blog posts cite primary sources via `<SourceNote tier="...">`. Tiers: `primary` (peer-reviewed paper, official doc), `analyst` (research firm note), `speaker` (named individual on record), `derived` (community post / forum / forecast). Working pattern: `content/blog/compute-trades.mdx`.
 
 ## Fonts
 
@@ -25,10 +25,23 @@ Pattern at `components/blog/ComputeIndexTracker.tsx:131-151` — if `FINNHUB_API
 ## React anti-patterns to avoid
 
 Narrowed from the Vercel react-best-practices skill to what has actually bitten this repo:
-- **`rerender-use-ref-transient-values`** — values that update every frame (RAF callbacks, animation tickers) belong in refs, not state. Update DOM imperatively. See the working pattern at `components/GraphBlob.tsx` (`similarityRef`).
+- **`rerender-use-ref-transient-values`** — values that update every frame (RAF callbacks, animation tickers) belong in refs, not state. Update DOM imperatively.
 - **`rerender-derived-state-no-effect`** — derive state during render, not in `useEffect`.
 - **`rerender-no-inline-components`** — don't define components inside other components.
 - **`bundle-analyzable-paths`** — keep imports statically analyzable. Don't dynamically construct module paths.
+
+## Interactive figures in blog posts
+
+Working examples in `components/blog/search/`.
+
+- **The reader causes the motion.** Nothing moves until they press or drag. Stage controls: `Steps.tsx`, below the picture.
+- **Nothing runs off screen or at rest.** An animation loop stops when it reaches its target and is gated on `useVisible` (`use.ts`).
+- **Animate `transform` and `opacity`**, not `left`/`width`/`top`. Canvas is for thousands of elements; it needs a backing store twice its CSS width and a redraw if it is ever resized.
+- **Never trap scrolling.** `touch-none` goes on a small drag handle, never a full-width surface. Capture the pointer on drag.
+- **Nothing shifts** when a control is used: fixed or reserved heights.
+- **Readable without good eyes or a mouse:** small text `gray-600` or darker, no SVG text under 11px at 390px wide, keyboard control for drags, a text equivalent for any picture that carries a result, `motion-reduce` honored.
+- **Touch targets** are 44px tall with `touch-manipulation`. Images load lazily.
+- **Check in a browser** at 390px and 1280px before calling it done: swipe across each figure, and confirm the page is idle before the first interaction.
 
 ## No speculative docs
 

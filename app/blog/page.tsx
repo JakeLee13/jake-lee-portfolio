@@ -22,6 +22,7 @@ export default function Blog() {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
+                    timeZone: "UTC",
                   })}
                 </p>
                 <h2 className="text-lg font-medium text-gray-900 group-hover:text-gray-600 transition-colors">

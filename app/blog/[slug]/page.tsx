@@ -35,6 +35,15 @@ import { ActionRoutingFlow } from "@/components/blog/revradar/ActionRoutingFlow"
 import { RagPipeline } from "@/components/blog/revradar/RagPipeline";
 import { TimelineLanes } from "@/components/blog/revradar/TimelineLanes";
 import { ScoringBreakdown } from "@/components/blog/revradar/ScoringBreakdown";
+import { Results, Flood, Recommendations } from "@/components/blog/search/Results";
+import { LivingMap } from "@/components/blog/search/LivingMap";
+import { Needs } from "@/components/blog/search/Needs";
+import { Cosine } from "@/components/blog/search/Cosine";
+import { Doors } from "@/components/blog/search/Doors";
+import { Embed } from "@/components/blog/search/Embed";
+import { Eval } from "@/components/blog/search/Eval";
+import { Fusion } from "@/components/blog/search/Fusion";
+import { Scale } from "@/components/blog/search/Scale";
 import type { Metadata } from "next";
 
 const mdxComponents = {
@@ -71,6 +80,17 @@ const mdxComponents = {
   RagPipeline,
   TimelineLanes,
   ScoringBreakdown,
+  Results,
+  Flood,
+  Recommendations,
+  LivingMap,
+  Needs,
+  Cosine,
+  Doors,
+  Embed,
+  Eval,
+  Fusion,
+  Scale,
 };
 
 interface PageProps {
@@ -106,6 +126,7 @@ export default async function BlogPost({ params }: PageProps) {
               year: "numeric",
               month: "long",
               day: "numeric",
+              timeZone: "UTC",
             })}
           </p>
           <h1 className="text-h1-post font-semibold text-gray-900 leading-tight">
@@ -133,7 +154,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-jake max-w-none">
+        <div className="prose prose-jake max-w-none [--tw-prose-pre-code:var(--color-gray-900)]">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
@@ -147,6 +168,8 @@ export default async function BlogPost({ params }: PageProps) {
                     {
                       theme: "github-light",
                       keepBackground: false,
+                      // unlabeled fences would otherwise get dark-theme text on our light block
+                      defaultLang: { block: "plaintext" },
                     },
                   ],
                 ],
