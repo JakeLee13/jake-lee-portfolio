@@ -46,11 +46,14 @@ export function Product({ card }: { card: Card }) {
   );
 }
 
-/** The same query's top five. Shows the previous step's order until the reader asks for this one. */
+const nth = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
+
+/** The same query's top five after this step, with the step before one press away. */
 export function Results({ stage }: { stage: Stage }) {
   const target = ORDER.indexOf(stage);
   const before = Math.max(0, target - 1);
-  const [index, setIndex] = useState(before);
+  const [index, setIndex] = useState(target);
+  const rank = (data.ranks as Record<string, number>)[ORDER[index]];
 
   const top = data.stages[ORDER[index]].slice(0, SHOWN);
   const all = new Map<string, Card>();
@@ -91,6 +94,10 @@ export function Results({ stage }: { stage: Stage }) {
           );
         })}
       </div>
+      <p className="mt-3 min-h-10 text-sm text-black sm:min-h-5" aria-live="polite">
+        Her best match, the cropped Sedona, ranks <span className="font-mono tabular-nums">{nth(rank)}</span>
+        {rank > SHOWN ? ", below what’s shown." : "."}
+      </p>
       <Steps labels={ORDER.map((s) => LABEL[s])} current={index} onPick={setIndex} action={action} />
     </figure>
   );

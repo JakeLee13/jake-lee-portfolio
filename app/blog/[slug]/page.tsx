@@ -166,7 +166,7 @@ export default async function BlogPost({ params }: PageProps) {
                       theme: "github-light",
                       keepBackground: false,
                       // unlabeled fences would otherwise get dark-theme text on our light block
-                      defaultLang: "plaintext",
+                      defaultLang: { block: "plaintext" },
                     },
                   ],
                 ],
