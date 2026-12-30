@@ -147,7 +147,7 @@ export default async function BlogPost({ params }: PageProps) {
           </nav>
         )}
 
-        <div className="prose prose-jake max-w-none">
+        <div className="prose prose-jake max-w-none [--tw-prose-pre-code:var(--color-gray-900)]">
           <MDXRemote
             source={post.content}
             components={mdxComponents}
@@ -161,6 +161,8 @@ export default async function BlogPost({ params }: PageProps) {
                     {
                       theme: "github-light",
                       keepBackground: false,
+                      // unlabeled fences would otherwise get dark-theme text on our light block
+                      defaultLang: "plaintext",
                     },
                   ],
                 ],
