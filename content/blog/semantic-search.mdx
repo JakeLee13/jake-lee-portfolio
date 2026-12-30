@@ -117,7 +117,10 @@ Honestly: mixed. The color and fit information is now in there, but a jacket and
 Counting words failed because all words counted equally. **BM25** fixes that with three changes: rare words weigh more, the tenth repeat of a word adds almost nothing, and long descriptions don't win just for being long.
 
 ```
-score = Σ IDF(term) × tf × (k1 + 1) / (tf + k1 × (1 − b + b × |doc| / avg_doc))
+score = Σ over query words of
+        IDF(word) × tf × (k1 + 1)
+        ─────────────────────────────────────
+        tf + k1 × (1 − b + b × |doc| / avg_doc)
 ```
 
 Now there are two ranked lists with scores on completely different scales. **Reciprocal rank fusion** ignores the scores and uses only positions:
