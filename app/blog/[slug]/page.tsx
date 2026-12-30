@@ -40,6 +40,7 @@ import { LivingMap } from "@/components/blog/search/LivingMap";
 import { Cosine } from "@/components/blog/search/Cosine";
 import { Doors } from "@/components/blog/search/Doors";
 import { Embed } from "@/components/blog/search/Embed";
+import { Eval } from "@/components/blog/search/Eval";
 import { Fusion } from "@/components/blog/search/Fusion";
 import { Scale } from "@/components/blog/search/Scale";
 import type { Metadata } from "next";
@@ -86,6 +87,7 @@ const mdxComponents = {
   Cosine,
   Doors,
   Embed,
+  Eval,
   Fusion,
   Scale,
 };

@@ -109,12 +109,12 @@ Look at the tags under the results. She asked for *cropped*. The women's Sedona 
 
 ## Give the model better text
 
-The model can only encode what you give it. So far it has seen a name and a marketing paragraph, while the listing also has category, material, fit notes, features and tags.
+The model can only encode what you give it. So far it has seen a name and a marketing paragraph, while the listing also has category, fit notes, features and tags.
 
 ```python
 def chunk(p):
     return (f"{p['name']} in {p['color']} — {p['description']} "
-            f"Category: {p['category']}. Material: {p['material']}. "
+            f"Category: {p['category']}. "
             f"Fit: {p['fit_notes']}. Features: {p['features']}. Tags: {p['tags']}.")
 ```
 
@@ -172,6 +172,20 @@ The Sedona reaches 2nd. The photos on their own also rank it 2nd, without readin
 Play with the three signals. Turn one to zero and see what it was contributing.
 
 <Fusion />
+
+## Is it actually better?
+
+So far we've judged every change by one request. That is how you fool yourself. Here are sixteen more, written before any of them was scored, each with a pass rule read straight from the listings. The score is how many of each top five pass. Half use the listings' own words ("women's cropped hoodie"), half say it another way ("shorts he can swim in").
+
+<Eval />
+
+Switch between the last two tabs. It shows three things one request couldn't:
+
+- **Keywords and meaning fail in opposite places.** In the listings' words, keywords pass 30 of 40 and meaning 23. Say it your own way and meaning passes 19, keywords 11.
+- **Fusion isn't free.** On reworded requests, adding keywords drags meaning down from 19 to 14. A bad list still gets a vote.
+- **All three together is best overall,** 49 of 80 against 16 for counting words.
+
+Sixteen requests is a small set, so treat a gap of two or three as noise. The pass rules also look for words in the listing, which tilts the table toward keyword search.
 
 ## Some requests are rules
 
@@ -238,6 +252,7 @@ Code editors do the same over your codebase, so a question like "where is the to
 3. **Better text** added facts and some noise.
 4. **Keywords** lifted the cropped hoodie from 14th to 7th.
 5. **Photos** saw the crop and took it to 2nd.
-6. **Filters** enforce what the shopper won't bend on.
+6. **A test set** showed where each one fails, which one request never would.
+7. **Filters** enforce what the shopper won't bend on.
 
 No single layer answered the request. The system did.
