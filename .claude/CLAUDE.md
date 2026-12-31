@@ -59,3 +59,19 @@ Verifiability over trust. "The tracker degrades to an empty-state card" is weake
 - `npm run build` — production build (must pass before merging)
 - `npx tsc --noEmit` — typecheck (also runs via PostToolUse hook on every Write/Edit)
 - `npm run lint` — eslint via next lint
+
+## Voice (draft, 2026-12-30, until Jake marks it up)
+
+Jake figuring something out and showing a friend. When Jake rewrites a line, his version wins and becomes a rule here.
+
+- **One post, one idea, in one line.** Write that line first.
+- **I / you / we.** "I" for what I did, think and own. "You" for the reader's situation. "Let's" when we build something together.
+- **Open on a specific thing**, then the question it raises. No preamble.
+- **Example before the name.** Show it happening, then say what it's called. Define a term where it first appears, or cut it.
+- **Say it the way you'd say it out loud.** Contractions. Short sentences, then a longer one. Read it aloud.
+- **One number at a time,** with what it means. Source it with `<SourceNote>`.
+- **Have a view.** "My bet is", and what would change it. Hedge to show how sure you are, not to stay safe.
+- **A section starts on the question the last one left** and stops when the point is made. No summary line.
+- **Cut:** throat clearing, em dashes used as glue, "it's not X, it's Y" flips, bold inside sentences, stacked jargon, "load-bearing", "this is where", "quietly".
+- **Titles** state the idea or the question in words you'd say. Never the name of the field.
+- **Letters** (trade posts, after Nick Sleep's Nomad letters): what I said, what happened, what I got wrong, what changed, what I'm watching.
