@@ -80,7 +80,7 @@ Stanford spring 2026 course (Apoorv Agrawal, Altimeter) on the economics of the 
 
 ---
 
-### 3. Robotics Trades (2026-12-30)
+### 4. Robotics Trades (2026-12-30)
 
 Research for `content/blog/robotics-trades.mdx` (not written yet): the stack from materials to whole robots, and where control and profit sit over 10-30 years. One file per layer in `sources/robotics-trades/`; each separates opened primary sources from search summaries and lists what it could not verify.
 
