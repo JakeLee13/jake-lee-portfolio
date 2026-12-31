@@ -80,6 +80,22 @@ Stanford spring 2026 course (Apoorv Agrawal, Altimeter) on the economics of the 
 
 ---
 
+### 3. Robotics Trades (2026-12-30)
+
+Research for `content/blog/robotics-trades.mdx` (not written yet): the stack from materials to whole robots, and where control and profit sit over 10-30 years. One file per layer in `sources/robotics-trades/`; each separates opened primary sources from search summaries and lists what it could not verify.
+
+| File | Layer |
+|---|---|
+| `sources/robotics-trades/01-atoms-materials.md` | Rare earths, magnets, copper, lithium |
+| `sources/robotics-trades/02-actuators-motion.md` | Motors, reducers, screws, bills of materials |
+| `sources/robotics-trades/03-sensing-hands-energy.md` | Sensors, hands, batteries, power chips |
+| `sources/robotics-trades/05-compute-models-data.md` | On-robot and training compute, models, data |
+| `sources/robotics-trades/07-integrators-markets.md` | Robot makers, markets, robot-versus-worker cost |
+| `sources/robotics-trades/09-investing-lens-profit-pools.md` | Nomad letters, where profit pooled in past machines |
+
+Earlier robotics notes stay where they are in `compute-trades/` (the files with `humanoid`, `robotics`, `embodied`, `mp-materials` and `rare-earth` in their names). The layer files above correct several of their claims.
+
+
 ## How to Navigate
 
 Every research branch has the same shape: `sources/<branch>/` for raw extractions, `perspectives/<branch>/` for synthesis, `working/<branch>/` for in-progress scaffolding. The `mse435-stanford/` branch is self-contained and follows its own internal layout. Nesting is capped at 3 levels.
