@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import data from "@/lib/semantic-search/data.json";
-import { Steps } from "./Steps";
+import { Steps } from "../fig/Steps";
 
 const { terms, follow, n, avg } = data.words;
 const STAGES = ["Count", "Rarity", "Repeats", "Length"];

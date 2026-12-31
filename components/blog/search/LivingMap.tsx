@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import data from "@/lib/semantic-search/data.json";
-import { Steps } from "./Steps";
-import { ease, reducedMotion, useVisible } from "./use";
+import { Steps } from "../fig/Steps";
+import { ease, reducedMotion, useVisible } from "../fig/use";
 
 const W = 1344;
 const H = 960;

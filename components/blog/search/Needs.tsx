@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import data from "@/lib/semantic-search/data.json";
-import { Steps } from "./Steps";
+import { Steps } from "../fig/Steps";
 
 const ROWS = [
   ["keyword", "Keywords"],
