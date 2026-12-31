@@ -27,14 +27,7 @@ export default function Home() {
         small(month(p.date) + (draft.test(p.title) ? " · in progress" : "")),
       ];
     }),
-    work: [
-      title("Wasatch Weather"),
-      small("day reports for the lines you ski"),
-      title("Semantic search"),
-      small("search by meaning, built from scratch"),
-      title("This page"),
-      small("one mountain, seven ways of writing it down"),
-    ],
+    work: [title("Wasatch Weather", "https://wasatchweather.app/onboarding")],
   };
 
   return <GrainHome panels={panels} />;
